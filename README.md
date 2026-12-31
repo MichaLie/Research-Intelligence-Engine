@@ -2,9 +2,13 @@
 
 **What can I actually write on the strength of these papers?**
 
-Open [the local start page](docs/index.html) in a browser. Choose **Try a worked example** to test a sentence about trees and street temperatures. You will find out what two apparently similar estimates have in common, which observation could change your view, and what you can defend.
+In a coding agent, share this repository link and say **“I’d like to challenge my interpretation of a paper. Let's get started.”** Bring a sentence and a public paper. Your agent can download the engine, check Python and save a dashboard. No manual install for an equipped agent.
 
-This is a local development preview. The [published concept page](https://michalie.github.io/Research-Intelligence-Engine/) describes the earlier release.
+**For agents starting a session** · Read [START.md](START.md) now. From the workspace run `python3 -B RIE/start.py challenge` for one paper or claim. Inside this repository omit `RIE/`. Stop at the launcher's question. No reviewer choice up front.
+
+**Try it without an agent** · Open [the local start page](docs/index.html) and choose **Try a worked example**. No account or model tokens. The [setup guide](SETUP.md) covers downloads, space, token use and privacy.
+
+Local preview · The public repository and [published concept page](https://michalie.github.io/Research-Intelligence-Engine/) still describe the earlier release. To use this preview, give your agent the local folder or ZIP.
 
 ## Three ways in
 
@@ -19,10 +23,10 @@ The worked example and practice cases run offline. For your own question the pag
 ## What the different readers see
 
 1. **You** write the question, your interpretation, your confidence and what would change your mind. The coordinator saves a timestamped copy.
-2. **The independent investigator** receives a neutral question only. It proposes alternatives, an observation that could distinguish them and search leads. A reader who tackles a different outcome may appear to disagree with you. Compare the questions first.
-3. **The source reader** can check up to three named papers against that same question, without your interpretation. Ask for a wider search when you want one. A claim about the field as a whole gets searches in both directions even if you supply papers.
+2. **The independent investigator**, when available, receives a neutral question only, without the papers or a literature search. It proposes alternatives, an observation that could distinguish them and search leads. A reader who tackles a different outcome may appear to disagree with you. Compare the questions first.
+3. **The source reader**, or a clearly identified coordinator if no other reader is available, can check up to three named papers against that same question, without your interpretation. Ask for a wider search when you want one. A claim about the field as a whole gets searches in both directions even if you supply papers.
 4. **The critic** knows your claim. You get the decisive passages and identify the weakest link before seeing the criticism or the first reading.
-5. **You** write the argument. **Fresh eyes** checks the fit of each claim with its evidence. You decide what to revise or leave unresolved. The dashboard and handoff keep the original expectation, eventual defence and remaining gaps together.
+5. **You** write the argument. **Fresh eyes**, when available, checks the fit of each claim with its evidence. You decide what to revise or leave unresolved. The dashboard and handoff keep the original expectation, eventual defence and remaining gaps together.
 
 The first reading is only as independent as the context it actually received. A new chat can inherit memory, a question can give away your hunch and two readers can rely on one dataset. The engine records how the reading was obtained. It cannot certify isolation or authorship.
 
@@ -40,7 +44,7 @@ This covers selected literature and judgement risks in the [Atlas](https://micha
 
 ## Project guide
 
-- [Session instructions](AGENTS.md) · [Short route](CHALLENGE.md) · [Role prompts](roles/) · [Tests](tests/)
+- [Start](START.md) · [Short route](CHALLENGE.md) · [Full guide](workflows/investigate.md) · [Role prompts](roles/) · [Tests](tests/)
 - [Earlier simulations](docs/version-2.html#tested) apply to earlier versions. Completion time and learning effects for this preview remain unmeasured. The agents-first comparison is exploratory.
 - Live sessions can send your material to AI providers and public bibliographic services. Keep private data out. Review the handoff before sharing. [Details](SETUP.md#what-leaves-your-computer)
 - [Questions and problems](https://github.com/MichaLie/Research-Intelligence-Engine/issues) · [Release citation](CITATION.cff) · The original version remains under the git tag v1.0.

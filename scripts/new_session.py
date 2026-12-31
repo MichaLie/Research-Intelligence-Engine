@@ -24,6 +24,23 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SESSIONS = os.path.join(ROOT, "sessions")
 
 
+def create(sessions, name, challenge):
+    """Reserve a new directory before copying anything. Leave existing sessions intact."""
+    path = os.path.join(sessions, name)
+    os.makedirs(path, mode=0o700, exist_ok=False)
+    for sub in ("for", "against", "mine"):
+        os.makedirs(os.path.join(path, "papers", sub))
+    for t in ("brief.md", "decisions.md", "argument.md", "status.md", "colleague-views.md"):
+        template = "challenge.md" if t == "brief.md" and challenge else t
+        shutil.copy(os.path.join(ROOT, "templates", template), os.path.join(path, t))
+    write(os.path.join(path, "workflow.txt"), "challenge\n" if challenge else "full\n")
+    if challenge:
+        sp = os.path.join(path, "status.md")
+        write(sp, rd(sp).replace("the six questions", "the four core questions"))
+    write(os.path.join(path, "my-papers.txt"), "")
+    write(os.path.join(sessions, "ACTIVE"), name + "\n")
+
+
 def main():
     utf8_console()
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
@@ -39,7 +56,7 @@ def main():
     if sys.argv[1] == "--resume":
         name = os.path.basename((sys.argv[2] if len(sys.argv) > 2 else "").rstrip("/"))
         path = os.path.join(SESSIONS, name)
-        if not name or not os.path.isdir(path):
+        if name in ("", ".", "..") or os.path.islink(path) or not os.path.isdir(path):
             print(f"NO SUCH SESSION {path}; see: python3 scripts/new_session.py --list")
             sys.exit(2)
         os.makedirs(os.path.join(path, "papers", "mine"), exist_ok=True)
@@ -55,17 +72,7 @@ def main():
     challenge = "--challenge" in sys.argv[2:]
     if set(sys.argv[2:]) - {"--challenge"}:
         sys.exit("Use a slug followed by optional --challenge.")
-    for sub in ("for", "against", "mine"):
-        os.makedirs(os.path.join(path, "papers", sub))
-    for t in ("brief.md", "decisions.md", "argument.md", "status.md", "colleague-views.md"):
-        template = "challenge.md" if t == "brief.md" and challenge else t
-        shutil.copy(os.path.join(ROOT, "templates", template), os.path.join(path, t))
-    write(os.path.join(path, "workflow.txt"), "challenge\n" if challenge else "full\n")
-    if challenge:
-        sp = os.path.join(path, "status.md")
-        write(sp, rd(sp).replace("the six questions", "the four core questions"))
-    write(os.path.join(path, "my-papers.txt"), "")
-    write(os.path.join(SESSIONS, "ACTIVE"), name + "\n")
+    create(SESSIONS, name, challenge)
     print(f"CREATED sessions/{name}\nFOLDER {path}\nDASHBOARD (after the first dashboard.py run) {os.path.join(path, 'dashboard.html')}")
 
 

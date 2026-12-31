@@ -1,3 +1,3 @@
 @AGENTS.md
 
-For research sessions follow the route in AGENTS.md. If this client does not load that file automatically, open it first. Use a separate context for each role. Never share the session folder with the question-only investigator. If isolation is unavailable, use the manual handoff or record a shared context.
+Read START.md for a research session even if imports are unavailable. A worker that inherits context or access to project files cannot count as an isolated investigator. Report the actual route.
