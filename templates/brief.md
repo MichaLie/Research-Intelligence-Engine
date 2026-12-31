@@ -2,7 +2,7 @@
 
 *Written by you, before any agent shows you anything. It gets sealed (timestamped and fingerprinted) so you can later compare your first thinking with where you ended up. Short answers are fine.*
 
-## 1 · Your question, in your own words
+## 1 · Your question in one neutral line, without your expected answer
 
 ## 2 · What do you expect the literature to show, and how sure are you? (a number from 0 to 100% is fine)
 

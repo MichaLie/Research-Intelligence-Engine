@@ -50,10 +50,14 @@ def main():
         print(f"SEAL FAILED: {p} does not exist")
         sys.exit(2)
     body = rd(p)
-    tpl = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "templates", target)
+    if target not in ("argument.md", "brief.md"):
+        sys.exit("Seal only brief.md or argument.md")
+    challenge = rd(os.path.join(sess, "workflow.txt")).strip() == "challenge"
+    template = "challenge.md" if challenge and target == "brief.md" else target
+    tpl = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "templates", template)
     tlines = set(rd(tpl).splitlines())
     own = sum(len(line.split()) for line in body.splitlines() if line.strip() and line not in tlines)
-    need = 5 if question_only else 15
+    need = 5 if question_only or challenge else 15
     if own < need:
         print(f"SEAL REFUSED: {target} has only {own} words beyond the template (needs {need}); is it filled in?")
         sys.exit(2)
@@ -62,7 +66,8 @@ def main():
     vdir = os.path.join(sess, "versions")
     os.makedirs(vdir, exist_ok=True)
     stem, ext = os.path.splitext(target)
-    write(os.path.join(vdir, f"{stem}-v{len(seals[target])}{ext}"), body)  # every sealed version is kept, so revisions stay readable, not just their hash
+    import shutil
+    shutil.copyfile(p, os.path.join(vdir, f"{stem}-v{len(seals[target])}{ext}"))  # every sealed version is kept, so revisions stay readable, not just their hash
     write(sp, json.dumps(seals, indent=1))
     print(f"SEALED {target} at {now} (seal #{len(seals[target])}, {len(body.split())} words)")
 

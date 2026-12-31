@@ -2,11 +2,11 @@
 """Print Fresh eyes' verdicts for relaying, verbatim, with the evidence rows they point to.
 
 Usage: python3 scripts/verdicts.py sessions/<slug> [fresh-eyes-v<k>.md]
-(default: the newest fresh-eyes-v<k>.md)
+(default: the current seal's report, or the latest report for legacy unsealed sessions)
 
 What it does (plain language): the colleague shows the researcher Fresh eyes'
 verdicts without retelling them. This script prints the report's own counts,
-then every UNVERIFIED and CONTRADICTED row exactly as Fresh eyes wrote it, and
+then every claim row exactly as Fresh eyes wrote it, and
 under each the evidence-table rows (ID, citation, DOI / PMID, read as, quote)
 for the evidence IDs that row names, plus the quote check's result for them.
 The colleague pastes this output; it does not open papers, search, or judge a
@@ -27,7 +27,15 @@ def main():
         print(__doc__)
         sys.exit(2)
     s = sys.argv[1].rstrip("/")
-    fe = os.path.join(s, sys.argv[2]) if len(sys.argv) == 3 else latest_fresh_eyes(s)
+    if len(sys.argv) == 3:
+        fe = os.path.join(s, sys.argv[2])
+    elif os.path.isfile(os.path.join(s, "seals.json")):
+        from audit import current_report
+        fe, state = current_report(s)
+        if not fe:
+            sys.exit("NO CURRENT REPORT. " + state)
+    else:
+        fe = latest_fresh_eyes(s)
     text = rd(fe)
     if not text.strip():
         print(f"NO FRESH-EYES REPORT {fe or '(none in ' + s + ')'}: nothing to relay")
@@ -39,7 +47,7 @@ def main():
             if idx[2] is None:
                 continue
             for cells in body:
-                m = re.search(r"\bE-[FA]\d+\b", cells[0] if cells else "")
+                m = re.search(r"\bE-[FAS]\d+\b", cells[0] if cells else "")
                 if m and m.group(0) not in ev:
                     ev[m.group(0)] = " | ".join([m.group(0)] + [cells[i] if i is not None and i < len(cells) else "" for i in idx]) + f" ({os.path.basename(ef)})"
     qc = {}
@@ -61,11 +69,8 @@ def main():
             continue
         print("\n| " + " | ".join(header) + " |")
         for cells in body:
-            v = cells[ci].upper() if ci < len(cells) else ""
-            if not re.match(r"\W*(UNVERIFIED|CONTRADICTED)", v):
-                continue
             print("| " + " | ".join(cells) + " |")
-            for eid in sorted(set(re.findall(r"\bE-[FA]\d+\b", " ".join(cells)))):
+            for eid in sorted(set(re.findall(r"\bE-[FAS]\d+\b", " ".join(cells)))):
                 print(f"    evidence: {ev.get(eid, eid + ' (not in the evidence files)')}")
                 if eid in qc:
                     print(f"    quote check: {', '.join(qc[eid])}")

@@ -55,7 +55,8 @@ def fetch(url, timeout=30, tries=4, min_interval=0.35, accept=None):
             raise FetchError(f"certificate check failed ({e}); try: pip install certifi")
         except Exception as e:  # timeouts, DNS, connection resets
             err = f"{type(e).__name__}: {e}"
-        time.sleep(1.5 * (2 ** attempt))
+        if attempt + 1 < tries:
+            time.sleep(1.5 * (2 ** attempt))
     raise FetchError(err or "unknown error")
 
 

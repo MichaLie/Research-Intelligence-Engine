@@ -1,85 +1,54 @@
-# Getting started
+# Getting started with this local preview
 
-This page assumes you have never used a terminal or a coding agent. If you have, skip to "Already use Claude Code?" at the end.
+Keep the entire engine folder together. If you have the local ZIP, extract it first. You should see `AGENTS.md` alongside `docs/`, `roles/`, `scripts/` and `templates/`. The published project may still be on an earlier version.
 
-## What you need
+## Try it in a browser
 
-- **A computer** with macOS or Windows (Linux works too).
-- **The Claude desktop app with a paid Claude plan.** The engine runs inside the app's **Code** tab. Anthropic's documentation (checked 13 Nov 2026) says the Code tab needs a Pro, Max, Ultra, Team or Enterprise plan; the free plan does not include it. Plans change, so check [claude.com/pricing](https://claude.com/pricing) before you pay. On Pro, a full session may run past one usage window; you can resume after the reset (see "Stopping and coming back").
-- **Python 3.9 or newer.** The engine's small scripts need it: sealing (recording the time and a fingerprint of what you wrote, so any later change shows), reference checks and the dashboard. The agent checks at the start and tells you if it is missing.
-  - Mac: the first time a script runs, macOS may offer to install "command line developer tools". Say yes and wait a few minutes.
-  - Windows: install Python from [python.org](https://www.python.org/downloads/). If the installer shows "Add python.exe to PATH", tick it.
-- **Time.** Plan one to two hours for one question, in several short stops. Simulated sessions took from about 70 minutes to just under two hours; no real user has been timed yet.
+Open `docs/index.html`. **Try a worked example** takes you from an initial interpretation to a conclusion you defend. **Practise** opens two fictional journal-club cases. Both run locally with JavaScript enabled, even offline.
 
-You don't need a second AI service or any API key.
+To use your own material, fill in **Challenge** or **Investigate**, then choose **Review the two inputs**. Read the question on its own. Would a reader already know which answer you favour? Edit it if so. Save a draft before reloading the page. A saved draft or a copy on your clipboard is still just text.
 
-## 1 · Get the files
+## Run a live session
 
-On the [repository page](https://github.com/MichaLie/Research-Intelligence-Engine), click the green **Code** button, then **Download ZIP**. Unzip it somewhere you will find again, such as Documents. You get a folder called `Research-Intelligence-Engine-main`. That folder is the engine: Claude follows the engine's rules only when this is the folder you open in the next step.
+You need Python 3.9 or later, web access and a coding agent that can read local files and run Python. The engine's scripts use the standard library. The agent may require a separate subscription or credentials. Client capabilities and permissions vary.
 
-If you use git: `git clone https://github.com/MichaLie/Research-Intelligence-Engine`.
+1. Open **the folder containing `AGENTS.md`** in the coding agent. You can use Codex, Claude Code or another client that can follow a local instruction file. `CLAUDE.md` and `GEMINI.md` point to the same instructions. If the client does not load them, ask it to read `AGENTS.md` first.
+2. Paste **Copy session request** from the browser, or type “Challenge my interpretation” for one claim or “Start a full investigation” for a wider question. Prepare one neutral question, your view and confidence, what would change your mind and any paper identifiers. For Full, include your competing explanations, decision and methods.
+3. Review the coordinator's account of what will be shared. The coordinator saves your brief and seals a copy before requesting a second view. The default investigator gets only a question. Your interpretation and confidence belong in a separate field. The short route can also compare up to three supplied papers against the question. Select **Also search beyond these papers** to include a wider search.
+4. Read the decisive evidence before hearing the agents’ interpretations. You decide what to pursue, defend your argument and review the claim checks. Ask to pause whenever you wish.
 
-## 2 · Open the folder in Claude
+The agent checks Python at startup. On Windows the command may be `py -3`, and on macOS or Linux it is usually `python3`. If needed, install [Python](https://www.python.org/downloads/). Review permissions in your own client. The included `.claude/settings.json` lists commands for the engine scripts and edits under `sessions/` and `learning/`. The engine has no step that needs your email, contacts or a public upload.
 
-1. Install the [Claude desktop app](https://claude.com/download) and sign in.
-2. Click the **Code** tab at the top of the sidebar.
-3. Under the message box, choose **Local**, then the folder control, **Open folder…**, and pick the engine folder.
-4. If the app asks whether to trust this folder, say yes. The folder holds only text files and small Python scripts you can read, and the engine's settings take effect only after you trust it.
+### If the client cannot start an isolated investigator
 
-## Approval prompts
+After the brief is sealed, open **Manual handoff** or use the exact investigator request the coordinator supplies. Copy only that request into a new approved chat outside the project, without inherited memory or files. Return the original reply and tell the coordinator if you saw it early. If you cannot establish a fresh context, record the reading as shared or skip it. The separate source reader gets only the question and public identifiers in another context. The other roles may need a new chat **inside** the project to read their assigned files.
 
-Before the agent runs a command or changes a file, the app may ask you to approve it. This is normal.
+A recorded fresh context is a declaration. It cannot prove the absence of shared memory, provider defaults, model biases or overlapping evidence.
 
-- The engine's own scripts (commands that start with `python3 scripts/`, `python scripts/` or `py -3 scripts/`), the check that Python is installed, and changes inside `sessions/` and `learning/` are pre-approved in `.claude/settings.json` once you trust the folder. If the app asks about them anyway, approve; "always allow" is fine.
-- The Librarians may ask to open web pages of open-access papers, and the agent may ask to open the dashboard in your browser. Both are expected.
-- Say no to anything that touches files outside the engine folder. If you are unsure what a request is for, ask the agent.
+## Keep the record
+
+- Open `sessions/<date>-<name>/dashboard.html` and reload it after each step. It shows what is waiting on you, the original view, the later defence, claim checks and remaining gaps. Only the files on disk are checked.
+- The coordinator saves progress in `status.md`. Return to this folder and say **“Resume my session”**. A browser draft does not create a session.
+- `handoff.md` is for you to review before giving it to a colleague. It includes your question, earlier position, current argument, checks and open questions. Make a separate copy for sharing. Review it for private content, unsupported claims and accurate AI disclosure. The engine never sends it.
+- `learning/LOG.md` is a private record across sessions when you choose to use it. Keep a backup of `sessions/` and `learning/` before changing versions. Keep older sessions with their original engine when possible.
 
 ## What leaves your computer
 
-The engine collects nothing. Your question, your hypotheses, everything else you type and the papers you open go to your AI provider (Anthropic, in the Claude app) like any chat, so check your plan's data settings and your institution's AI policy. Searches and reference checks go to PubMed, Europe PMC, OpenAlex, Crossref, DataCite and doi.org, and the Librarians may open open-access papers on publishers' sites. Don't paste unpublished data, or anything your institution does not allow in a cloud AI tool.
+The start page has no analytics, remote fonts or automatic submissions. It holds drafts during that page visit. Copy uses your system clipboard and Save creates a local file. Following an external link opens that site.
 
-## Before you start, have ready
+In a live session, the agent provider can receive the material you give the agent and the files it reads. An outside reader may use another provider or search service. The scripts send search terms and identifiers to PubMed, PubMed Central, Europe PMC, OpenAlex, Crossref, DataCite and doi.org as needed. Readers may also open public sources on publisher or repository sites. Use only material your institution and provider allow. Keep sensitive data and unpublished results out of cloud chats.
 
-- Your question, in one sentence.
-- What you expect the literature to show.
-- Two or three hypotheses, and for each, what finding would change your mind.
-- The papers you already know, with DOI or PMID if you have them.
-- What the answer is for: a paper, a grant, an experiment, a team decision, a thesis chapter.
-- The methods, guidelines or tools you plan to use.
-- Optionally, who will check your work at the end.
+Session folders may contain exact searches, paper text, identifiers, answers and agent responses in plain text. The tool log is a local record of instrumented calls. It cannot see unlogged browser activity. Git ignores `sessions/` and `learning/`, but a cloud-synced folder or backup may still copy them.
 
-## 3 · Start
+## If something goes wrong
 
-Type this and press Enter:
+- **No results** means a query ran successfully and returned zero. **Failed** means the result is unknown. A logging failure means the record may be incomplete. Keep the error visible even when a retry works.
+- If Europe PMC returns a server error, the full-text script can try PubMed Central. It saves that copy only for a matching PMCID with an explicit recognised Creative Commons licence and a body. Short text, inaccessible articles and unchecked quotes stay visible. A download does not establish that someone read the Methods.
+- Missing an article? Use a copy you are permitted to share in `papers/mine/` inside the session. The quote checker uses locally saved plain text. A PDF may still need a manual comparison.
+- A claim check belongs to the sealed argument version. After changing an argument or evidence, request a fresh check. Do not copy an old verdict forward as a new one.
 
-```
-Hi, I'd like to start a new investigation.
-```
+## Development checks
 
-You can write in your own language; searches run in English. The agent (the engine calls it "the colleague") explains the session, asks who will check your work at the end (optional), and then asks six short questions. You answer in the chat and it saves your words exactly as you typed them. Enter sends a message, so for a longer answer, write it in any text editor first and paste it in.
+From the engine folder run `python3 -B -m unittest discover -s tests` for offline tests. After editing a brief template or `roles/investigator.md`, rebuild the browser inputs with `python3 scripts/build_start.py`. The test suite checks for drift.
 
-Each message that needs something from you ends with a line starting **Your turn:**.
-
-## The dashboard
-
-After each step the engine rebuilds a page, `dashboard.html`, inside your session folder (`sessions/<date>-<name>/`). The agent gives you its full path the first time and can open it for you. It shows what is waiting on you, anything that needs a look (in red or amber), and which files you wrote and which the agents wrote. It does not refresh itself: reload it in your browser after each step.
-
-## Stopping and coming back
-
-You can stop at any point and close the window. Everything is saved in `sessions/`. Next time, open the same folder in the Code tab and say "hello" or "resume my session"; the agent reads `status.md` in your session folder and goes on from there.
-
-A session uses a lot of agent work. On smaller plans you may hit your usage limit partway through and the agent will stop. Nothing is lost: when the limit resets, open the folder and resume.
-
-## If a search fails
-
-The searches use free public services and need no account. One of them, OpenAlex, gives everyone on the same network a small shared daily allowance, so on a university network its searches can run out. The agent then tells you that the search failed. PubMed and Europe PMC have their own limits and keep working. Try again the next day, or from another network.
-
-## Updating
-
-To move to a newer version, download it and copy your `sessions/` and `learning/` folders into the new folder. Your learning log lives in `learning/LOG.md`.
-
-## Already use Claude Code?
-
-- **Claude Code in a terminal:** run `claude` in the engine folder. The same settings file applies once you trust the folder.
-- **Other coding agents:** the instructions are in `AGENTS.md`, a file many coding agents read. None has been tried with this engine. The scripts need internet access, which some agents switch off by default.
-- **Any tool without subagents:** the agent will ask you to open a second chat in the same folder for each specialist role and paste one line it gives you.
+Optional browser checks use Node.js and Playwright with the corresponding browsers installed. Run `node tests/browser.cjs` for Chromium, `node tests/browser.cjs webkit` or `node tests/browser.cjs firefox`. No Node installation is needed to use the start page or the engine.

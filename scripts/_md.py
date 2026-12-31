@@ -68,6 +68,10 @@ def clean_doi(d):
     return d.rstrip(".*_:").lower()
 
 
+def counted(n, singular):
+    return f"{n} {singular}{'' if n == 1 else 's'}"
+
+
 def ids_in(text, pmid_column_text=""):
     """DOIs anywhere, PMIDs written as 'PMID 123', and bare numbers in a PMID column.
     Digits inside a DOI are never read as a PMID: DOIs are removed before PMIDs are looked for."""
@@ -101,7 +105,7 @@ def evidence_rows(text):
         ci_read = col(header, "read as")
         for cells in body:
             first = cells[0] if cells else ""
-            m = re.search(r"\bE-[FA]\d+\b", first)
+            m = re.search(r"\bE-[FAS]\d+\b", first)
             if not m:
                 continue
             idcell = cells[ci_id] if ci_id is not None and ci_id < len(cells) else ""
@@ -111,7 +115,8 @@ def evidence_rows(text):
                 dois, pmids = ids_in(" ".join(cells))
                 dois, pmids = set(list(dois)[:1]), set(list(pmids)[:1])
             read = cells[ci_read].lower() if ci_read is not None and ci_read < len(cells) else ""
-            rows[m.group(0)] = {"row": " | ".join(cells), "ids": (dois, pmids), "read_as": read}
+            rows[m.group(0)] = {"row": " | ".join(cells), "ids": (dois, pmids), "read_as": read,
+                                "fields": list(zip(header[1:], cells[1:]))}
     return rows
 
 
@@ -168,7 +173,7 @@ def refcheck_rows(session, only=None):
     """Every checked paper once (deduplicated by DOI/PMID across all refcheck files):
     [(file name, identifier cell, resolves-to cell, flags cell, ids)], ids = set of lower-case DOIs and PMIDs."""
     import os
-    out, seen = [], set()
+    out, seen = [], {}
     for rf in refcheck_files(session):
         if only and not only(os.path.basename(rf)):
             continue
@@ -180,9 +185,17 @@ def refcheck_rows(session, only=None):
                     continue
                 d, m = ids_in(cells[0], cells[0])
                 ids = d | m or {cells[0].lower()}
-                if ids & seen:
+                previous = next((seen[k] for k in sorted(ids) if k in seen), None)
+                if previous is not None:
+                    _, _, _, old_flags, old_ids = out[previous]
+                    old_ids.update(ids)
+                    seen.update(dict.fromkeys(ids, previous))
+                    if is_flag(cells[2]) and cells[2] not in old_flags.split(" · "):
+                        # Preserve every warning, even when an earlier or later check was clean.
+                        flags = (old_flags + " · " if is_flag(old_flags) else "") + cells[2]
+                        out[previous] = (os.path.basename(rf), cells[0], cells[1], flags, old_ids)
                     continue
-                seen |= ids
+                seen.update(dict.fromkeys(ids, len(out)))
                 out.append((os.path.basename(rf), cells[0], cells[1], cells[2], ids))
     return out
 

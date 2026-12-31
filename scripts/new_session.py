@@ -2,7 +2,7 @@
 """Create a new session folder from the templates, or resume an existing one.
 
 Usage:
-  python3 scripts/new_session.py "<short slug>"         create sessions/<YYYY-MM-DD>-<slug>/
+  python3 scripts/new_session.py "<short slug>" [--challenge] create sessions/<YYYY-MM-DD>-<slug>/
   python3 scripts/new_session.py --resume <folder name>  make an existing session the active one again
   python3 scripts/new_session.py --list                  list sessions, newest first, with their step
 
@@ -52,10 +52,18 @@ def main():
     if os.path.exists(path):
         print(f"EXISTS {path} (resume it with --resume {name}, or choose another slug)")
         sys.exit(2)
+    challenge = "--challenge" in sys.argv[2:]
+    if set(sys.argv[2:]) - {"--challenge"}:
+        sys.exit("Use a slug followed by optional --challenge.")
     for sub in ("for", "against", "mine"):
         os.makedirs(os.path.join(path, "papers", sub))
     for t in ("brief.md", "decisions.md", "argument.md", "status.md", "colleague-views.md"):
-        shutil.copy(os.path.join(ROOT, "templates", t), os.path.join(path, t))
+        template = "challenge.md" if t == "brief.md" and challenge else t
+        shutil.copy(os.path.join(ROOT, "templates", template), os.path.join(path, t))
+    write(os.path.join(path, "workflow.txt"), "challenge\n" if challenge else "full\n")
+    if challenge:
+        sp = os.path.join(path, "status.md")
+        write(sp, rd(sp).replace("the six questions", "the four core questions"))
     write(os.path.join(path, "my-papers.txt"), "")
     write(os.path.join(SESSIONS, "ACTIVE"), name + "\n")
     print(f"CREATED sessions/{name}\nFOLDER {path}\nDASHBOARD (after the first dashboard.py run) {os.path.join(path, 'dashboard.html')}")

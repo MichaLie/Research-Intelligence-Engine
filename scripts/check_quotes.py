@@ -28,7 +28,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _md import col, ids_in, rd, tables, utf8_console, write  # noqa: E402
+from _md import col, counted, ids_in, rd, tables, utf8_console, write  # noqa: E402
 
 QUOTE_RE = re.compile(r"[\"“”„«»]([^\"“”„«»]{12,}?)[\"“”«»]")
 ELLIPSIS_RE = re.compile(r"\s*(?:\[\s*(?:\.\s*){3}\]|\[\s*…\s*\]|…|\.\s?\.\s?\.)\s*")
@@ -121,7 +121,7 @@ def saved_texts(session):
     idx = {}
     for p in glob.glob(os.path.join(session, "papers", "**", "*.txt"), recursive=True):
         head = rd(p)[:2000]
-        for key in re.findall(r"^(?:PMCID|DOI):\s*(\S+)", head, re.M):
+        for key in re.findall(r"^(?:PMCID|PMID|DOI):[ \t]*(\S+)", head.split("\n\n",1)[0], re.M):
             idx.setdefault(key.lower(), p)
     return idx
 
@@ -142,19 +142,23 @@ def main():
             if ci_q is None or col(header, "read as") is None:
                 continue  # evidence tables only (not drift checks or query logs)
             for cells in body:
-                m = re.search(r"\bE-[FA]\d+\b", cells[0] if cells else "")
+                m = re.search(r"\bE-[FAS]\d+\b", cells[0] if cells else "")
                 if not m or ci_q >= len(cells):
                     continue
                 quotes = [q for q in QUOTE_RE.findall(cells[ci_q]) if len(words(q)) >= 4]
                 if not quotes:
                     continue
-                row_text = " ".join(cells)
-                dois, _ = ids_in(row_text)
-                keys = list(dois) + ["pmc" + x for x in re.findall(r"\bPMC(\d+)", row_text, re.I)]
-                path = next((idx[k] for k in keys if k in idx), "")
+                ci_id = col(header, "doi", "pmid", "identifier")
+                # Another article mentioned in a quote or overlap note must never supply its text.
+                ident = cells[ci_id] if ci_id is not None and ci_id < len(cells) else ""
+                dois, pmids = ids_in(ident, ident)
+                keys = sorted(dois | pmids) + ["pmc" + x for x in re.findall(r"\bPMC(\d+)", ident, re.I)]
+                matching = {idx[k] for k in keys if k in idx}
+                path = next(iter(matching)) if len(matching) == 1 else ""
                 for q in quotes:
                     if not path:
-                        rows.append((m.group(0), os.path.basename(ef), "-", q, "NOT CHECKABLE", "no saved full text for this entry"))
+                        reason = "identifiers point to different saved papers" if matching else "no matching saved full text"
+                        rows.append((m.group(0), os.path.basename(ef), "-", q, "NOT CHECKABLE", reason))
                         continue
                     if path not in cache:
                         cache[path] = (Text(rd(path)), Text(unfuse(rd(path))))
@@ -171,8 +175,8 @@ def main():
     unc = count(lambda x: x == "NOT CHECKABLE")
     cellsafe = lambda t: re.sub(r"\s+", " ", t).replace("|", "/")
     out = ["# Quote check", "",
-           f"Checked {len(rows)} quotes from the evidence files: {found} found as quoted, {look} need a look (ellipsis or join), "
-           f"{missing} not found in the saved text, {unc} not checkable (no saved full text). Made by `scripts/check_quotes.py`; do not edit by hand.", "",
+           f"Checked {counted(len(rows), 'quote')} from the evidence files: {found} found as quoted, {look} need a look (ellipsis or join), "
+           f"{missing} not found in the saved text, {unc} not checkable (no unique saved full text). Made by `scripts/check_quotes.py`; do not edit by hand.", "",
            "| Evidence | From | Saved text | Quote (start) | Result | Detail |", "|---|---|---|---|---|---|"]
     for eid, ef, path, q, res, det in rows:
         out.append(f"| {eid} | {ef} | {path} | {cellsafe(q[:90])}{'…' if len(q) > 90 else ''} | {res} | {cellsafe(det)} |")

@@ -2,7 +2,7 @@
 """Check that a role's output file is complete.
 
 Usage: python3 scripts/check_role.py <role> sessions/<slug>/<output file>
-Roles: deep-analyst · librarian · critic · fresh-eyes · synthesis
+Roles: deep-analyst · librarian · critic · challenge-critic · source-reader · fresh-eyes · synthesis
 
 What it does: looks for the headings each role must write. A role can be cut
 off mid-way (a provider's safety filter or a length limit stopped one in the
@@ -17,6 +17,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _md import rd, utf8_console  # noqa: E402
 
 REQUIRED = {
+    "challenge-critic": ["## 1 ·", "## 3 ·", "## 7 ·"],
+    "source-reader": ["## Evidence", "## Observations", "## Limits"],
     "deep-analyst": ["## 1 ·", "## 2 ·", "## 3 ·", "## 4 ·", "## 5 ·", "## 6 ·"],
     "librarian": ["## Query log", "## Evidence", "## Drift check", "## One passage for you", "## What I did not search"],
     "critic": ["## 1 ·", "## 2 ·", "## 3 ·", "## 4 ·", "## 5 ·", "## 6 ·", "## 7 ·"],
@@ -40,6 +42,12 @@ def main():
     if missing:
         print(f"INCOMPLETE {path}: missing {', '.join(missing)}")
         sys.exit(1)
+    if role == 'source-reader':
+        from audit import source_issues
+        issues = source_issues(os.path.dirname(path))
+        if issues:
+            print('CHECK SOURCE COVERAGE', *issues, sep='\n')
+            sys.exit(1)
     if tail not in ".|)]*\"'`»”?!" and not tail.isalnum():
         print(f"CHECK {path}: all sections present, but the file ends oddly; look at its last lines")
     print(f"COMPLETE {path}: all {len(REQUIRED[role])} required sections present")

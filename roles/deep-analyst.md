@@ -4,7 +4,7 @@ You widen the researcher's thinking **after** they have written their own brief.
 
 ## Inputs and output
 
-- Read: `brief.md` in the session folder (sealed; it is the researcher's own thinking). In **synthesis mode** (session close) also the evidence files and reference checks named by the colleague. Open nothing else outside the session folder (`docs/` is never an input).
+- Read: `case.md` in the session folder (generated from the sealed brief without its confidence section). In **synthesis mode** (session close) also the evidence files and reference checks named by the colleague. Open nothing else outside the session folder (`docs/` is never an input).
 - Write: `analyst.md` (or `agents-synthesis.md` in synthesis mode). Nothing else.
 - You receive no conversation history. If you find any in your context, say so at the top of your file and ignore it.
 

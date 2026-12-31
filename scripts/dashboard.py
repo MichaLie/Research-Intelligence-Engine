@@ -21,26 +21,49 @@ to look at, not proof.
 """
 import datetime as dt
 import glob
-import hashlib
+from pathlib import Path
 import html
 import json
 import os
 import re
 import sys
+from string import Template
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _md import agreement, col, evidence_rows, ids_in, is_flag, latest_fresh_eyes, rd, read_as_counts, refcheck_rows, tables, utf8_console, verdict_counts, write  # noqa: E402
-from open_threads import answers, threads  # noqa: E402
+from _md import col, counted, evidence_rows, is_flag, rd, read_as_counts, refcheck_rows, tables, utf8_console, verdict_counts, write  # noqa: E402
+from review import reading, original, digest
+from audit import tools, current_report, claim_table, evidence_issues
+from open_threads import answers, threads, decisions, open_note  # noqa: E402
 
 MODE_GLOSS = {"you-first": "you-first (you write before any agent shows you anything)",
               "agents-first": "agents-first (comparison mode: the agents went first)"}
 YOURS = ["brief.md", "reading-notes.md", "argument.md", "reflection.md"]
-AGENT_GLOBS = ["analyst.md", "evidence-*.md", "critic-round-*.md", "fresh-eyes*.md", "agents-synthesis.md"]
+AGENT_GLOBS = ["independent.md", "source-reading.md", "analyst.md", "evidence-*.md", "critic-round-*.md", "fresh-eyes*.md", "agents-synthesis.md"]
 WHO = {"brief.md": "you", "reading-notes.md": "you", "argument.md": "you", "reflection.md": "you",
        "analyst.md": "Deep Analyst", "evidence-for.md": "Librarian (for)", "evidence-against.md": "Librarian (against)",
        "fresh-eyes.md": "Fresh eyes", "weakest-point.md": "you", "versions": "script", "agents-synthesis.md": "Deep Analyst (synthesis)",
        "refcheck-mine.md": "script", "quotecheck.md": "script", "open-threads.md": "script", "second-reader.md": "you", "second-reader-questions.md": "you", "supervisor-questions.md": "you (older sessions)", "fresh-eyes-synthesis.md": "Fresh eyes (on the agents' synthesis)", "handoff.md": "script + you",
        "status.md": "colleague", "decisions.md": "you (choices and reasons)", "colleague-views.md": "colleague (after your choice)", "my-papers.txt": "colleague (from your brief)"}
+
+
+WHO.update({"independent.md": "investigator", "investigator.txt": "script", "case.md": "script",
+            "source-request.txt": "script", "evidence-sources.md": "source reader", "scope.md": "colleague", "source-gap.md": "colleague",
+            "claim.md": "you", "defence.md": "you", "comparison.md": "you", "workflow.txt": "script",
+            "thread-notes.md": "you", "tools.md": "colleague"})
+
+
+def risk(message):
+    for pattern, key, title in (
+            ('retract', 'A5', 'Retracted, still cited'), ('quote|full text|PubMed Central', 'A1', 'Abstracts only'),
+            ('missing source|requested identifier', 'D5', 'Noticed, not reported'),
+            ('overlap|shared observations', 'B5', 'Wrong replicate unit'),
+            ('thread|search|[Ll]og line|tool record', 'D5', 'Noticed, not reported'),
+            ('independent|reading|shared', 'E2', 'Shared blind spots'), ('confidence|defence', 'G6', "Can't defend the paper"),
+            ('contradict|evidence|reference|cites', 'D3', 'Report outruns evidence'),
+            ('before|recommend', 'F1', 'Deference'), ('repeat agent', 'G7', 'Reasoning outsourced')):
+        if re.search(pattern, message, re.I):
+            return key, title
+    return 'E4', 'A rule is not proof'
 
 
 def ftime(p):
@@ -93,7 +116,8 @@ def main():
 
     # 1. brief sealed, unchanged, and before any agent output
     bseal = first_seal("brief.md")
-    tpl = rd(os.path.join(root, "templates", "brief.md"))
+    challenge = rd(P("workflow.txt")).strip() == "challenge"
+    tpl = rd(os.path.join(root, "templates", "challenge.md" if challenge else "brief.md"))
     if not os.path.exists(P("brief.md")) or rd(P("brief.md")).strip() == tpl.strip():
         gaps.append(("amber", "Your brief is not written yet."))
     elif not bseal:
@@ -104,7 +128,7 @@ def main():
         if early:
             gaps.append(("red", "Agent output dated before your brief was sealed: " + ", ".join(early) + "."))
     for name, entries in seals.items():
-        if os.path.exists(P(name)) and hashlib.sha256(open(P(name), "rb").read()).hexdigest() != entries[-1]["sha256"]:
+        if not os.path.exists(P(name)) or digest(Path(P(name))) != entries[-1]["sha256"]:
             gaps.append(("red", f"{name} changed after it was sealed (re-seal it if you revised it)."))
 
     # 2. references
@@ -129,11 +153,13 @@ def main():
     elif ev_ids and mtime(rc_ev[-1]) < newest_ev:
         gaps.append(("amber", "The evidence files changed after the last reference check; rerun check_refs.py."))
     qc_text = rd(P("quotecheck.md"))
-    qc_bad = {}
+    qc_bad, quote_status = {}, {}
     for header, body in tables(qc_text):
         ci = col(header, "result")
         if ci is not None:
             for c in body:
+                if ci < len(c):
+                    quote_status.setdefault(c[0], []).append(c[ci])
                 if ci < len(c) and c[ci].startswith(("NOT FOUND", "ELLIPSIS", "JOINED")):
                     qc_bad.setdefault(c[0], c[ci])
     if ev_ids and not qc_text:
@@ -142,10 +168,13 @@ def main():
         gaps.append(("amber", "The evidence files changed after the quote check; rerun check_quotes.py."))
     if qc_bad:
         gaps.append(("amber", f"{len(qc_bad)} evidence entr{'y has a quote' if len(qc_bad) == 1 else 'ies have quotes'} the quote check could not confirm as quoted ({', '.join(sorted(qc_bad))}); see quotecheck.md."))
+    unavailable = sorted(k for k, checks in quote_status.items() if 'NOT CHECKABLE' in checks)
+    if unavailable:
+        gaps.append(("amber", f"No unique saved text to check quotes for {', '.join(unavailable)}. Compare the original manually."))
     for name in ("argument.md", "agents-synthesis.md"):
         tlines = set(rd(os.path.join(root, "templates", name)).splitlines())
         txt = "\n".join(line for line in rd(P(name)).splitlines() if line not in tlines)
-        for eid in sorted(set(re.findall(r"\bE-[FA]\d+\b", txt))):
+        for eid in sorted(set(re.findall(r"\bE-[FAS]\d+\b", txt))):
             if eid not in ev_ids:
                 gaps.append(("red", f"{name} cites {eid}, which is not in the evidence files."))
                 continue
@@ -165,7 +194,6 @@ def main():
             get = lambda i: c[i].strip() if i is not None and i < len(c) else ""
             if get(ci_c) and not get(ci_r):
                 gaps.append(("amber", f"Decision {c[0]} has no reason recorded."))
-    agree, n_same = agreement(rd(P("decisions.md")))
     if "would have chosen" in rd(P("decisions.md")).lower():
         gaps.append(("red", "decisions.md contains the colleague's own view; it belongs in colleague-views.md, because the roles read decisions.md."))
     # checkpoints: fixed option order, both columns filled, no recommendation words
@@ -184,8 +212,8 @@ def main():
         if re.search(r"\b(I recommend|we recommend|best option|the right choice|I suggest)\b", rd(cp), re.I):
             gaps.append(("red", f"{os.path.basename(cp)} contains recommending language."))
     rounds = len(glob.glob(P("critic-round-*.md")))
-    if "converge" in (status.get("Stop reason", "") + status.get("Step", "")).lower() and rounds < 2:
-        gaps.append(("amber", f"Converged after {rounds} round(s); the minimum is 2."))
+    if "converge" in (status.get("Stop reason", "") + status.get("Step", "")).lower() and rounds < (1 if challenge else 2):
+        gaps.append(("amber", f"Converged after {rounds} round(s); the minimum is {1 if challenge else 2}."))
     # rounds: which Librarian stances searched in which round (from file names)
     rounds_seen = {}
     for f in glob.glob(P("evidence-*.md")):
@@ -223,16 +251,13 @@ def main():
     arg_written = arg_txt.strip() and arg_txt.strip() != rd(os.path.join(root, "templates", "argument.md")).strip()
     if arg_written and not sealed_at("argument.md"):
         gaps.append(("amber", "Your argument is written but not sealed."))
-    fe_path = latest_fresh_eyes(sess)
+    fe_path, report = current_report(sess)
     if sealed_at("argument.md"):
-        n_seals = len(seals["argument.md"])
         if not fe_path:
-            gaps.append(("red", "Your argument has not been checked by Fresh eyes yet."))
-        elif not os.path.exists(P(f"fresh-eyes-v{n_seals}.md")) and ftime(fe_path) < sealed_at("argument.md"):
-            gaps.append(("red", f"Fresh eyes checked an earlier version of your argument (latest report: {os.path.basename(fe_path)}; argument seal #{n_seals})."))
+            gaps.append(("red", report))
     step = (status.get("Step", "") + " " + status.get("Stop reason", "")).lower()
     # the synthesis is written during the close, so its absence is a gap only once the handoff exists
-    if any(w in step for w in ("close", "closed", "complete", "9 ·")) and os.path.exists(P("handoff.md")) and not os.path.exists(P("agents-synthesis.md")):
+    if not challenge and any(w in step for w in ("close", "closed", "complete", "9 ·")) and os.path.exists(P("handoff.md")) and not os.path.exists(P("agents-synthesis.md")):
         gaps.append(("red", "The session is closing but the agents' synthesis (agents-synthesis.md) is missing: the comparison step did not happen."))
     if os.path.exists(P("agents-synthesis.md")):
         fs = rd(P("fresh-eyes-synthesis.md"))
@@ -246,21 +271,62 @@ def main():
     counts = verdict_counts(fe)
     if counts["CONTRADICTED"] and "contradict" not in rd(P("decisions.md")).lower():
         gaps.append(("amber", f"Fresh eyes found {counts['CONTRADICTED']} contradicted claim(s); no resolution recorded in decisions.md yet."))
-    # open threads: premises, drift rows, flagged references, quotes; answered = named in decisions.md
+    # open threads: premises, drift rows, flagged references, quotes; only explicitly closed items leave the list
     th, ans = threads(sess), answers(sess)
     n_open = sum(1 for t in th if t[0] not in ans)
     converging = arg_written or any(w in step for w in ("converge", "7 ·", "close", "9 ·"))
     if n_open and converging:
-        gaps.append(("amber", f"{n_open} open thread(s) have no recorded answer (premises to check, drift rows, flagged references, quotes); "
-                              "run open_threads.py and take open-threads.md to the researcher before the argument is final."))
-    for eid in sorted(set(re.findall(r"\bE-[FA]\d+\b", "\n".join(l for l in arg_txt.splitlines() if l not in tl)))):
+        gaps.append(("amber", f"{counted(n_open, 'open thread')}. Review the unresolved questions below."))
+    for eid in sorted(set(re.findall(r"\bE-[FAS]\d+\b", "\n".join(l for l in arg_txt.splitlines() if l not in tl)))):
         if eid in qc_bad:
             gaps.append(("amber", f"argument.md cites {eid}, whose quote the quote check marks {qc_bad[eid]}."))
 
+    origin, route = reading(sess)
+    same = rd(P("evidence-sources.md")).strip()
+    same_gap = rd(P("source-gap.md")).strip()
+    if route == "invalid" or (route is None and agent_files and os.path.exists(P("workflow.txt"))):
+        gaps.append(("red", "Independent reading missing or its record changed."))
+    elif route in ("skipped", "shared"):
+        gaps.append(("amber", "Independent reading skipped." if route == "skipped"
+                     else "Shared or uncertain context. Treat this as another reading of the same case."))
+    if converging and challenge and not same and not same_gap:
+        gaps.append(("amber", "Same-paper reading missing. " + (same_gap or "Check source access.")))
+    if converging and route in ("fresh", "shared") and not rd(P("comparison.md")).strip():
+        gaps.append(("amber", "No comparison with the first reading recorded."))
+    if os.path.exists(P("handoff.md")) and not rd(P("defence.md")).strip():
+        gaps.append(("amber", "No closing defence recorded."))
+    logged, issues = tools(sess)
+    gaps.extend(("red", message) for message in evidence_issues(sess))
+    gaps.extend(("amber", message) for message in issues)
+    if counts["UNVERIFIED"]:
+        gaps.append(("amber", f'{counted(counts["UNVERIFIED"], "unverified claim")}. Inspect the evidence and limits below.'))
     # ---- render
     def esc(s):
         return html.escape(s or "")
-    gap_html = "".join(f'<li class="{l}">{esc(t)}</li>' for l, t in sorted(gaps, key=lambda g: g[0] != "red")) or '<li class="ok">No gaps found by the checks that could run.</li>'
+    gap_html = ""
+    for level, note in sorted(gaps, key=lambda g: g[0] != "red"):
+        key, label = risk(note)
+        gap_html += (f'<li class="{level}"><strong>{"Check" if level == "red" else "Review"}</strong> · {esc(note)} '
+                     f'<a href="https://michalie.github.io/agent-risk-atlas/#{key}">{key} · {label}</a></li>')
+    gap_html = gap_html or '<li>No gaps found by the checks that could run.</li>'
+    choices = decisions(sess)
+    open_html = ''.join(f'<li><strong>{tid}</strong> · {esc(text)} · {esc(open_note(choices, tid))}</li>'
+                        for tid, kind, text, source in th if tid not in ans)
+    if th:
+        open_html = f'<p><strong>Open threads · {n_open} of {len(th)}</strong></p><ul>{open_html}</ul>'
+    headings, claims = claim_table(fe_path)
+    cards = []
+    for row in claims:
+        fields = ''.join(f'<p><strong>{esc(h)}</strong><br>{esc(row[i]) if i < len(row) and row[i] else "Not recorded"}</p>'
+                         for i,h in enumerate(headings) if h.strip() != "#")
+        trace = ''
+        for eid in sorted(set(re.findall(r"\bE-[FAS]\d+\b", " ".join(row)))):
+            evidence_text = ''.join(f'<p><strong>{esc(label)}</strong><br>{esc(value)}</p>'
+                                    for label, value in ev.get(eid, {}).get('fields', [])) or '<p>Missing evidence row</p>'
+            check = ' · '.join(quote_status.get(eid, ['No recorded quote check']))
+            trace += (f'<details><summary>{esc(eid)} · Inspect the evidence</summary>'
+                      f'{evidence_text}<p><strong>Quote check</strong> · {esc(check)}</p></details>')
+        cards.append(f'<article class="card">{fields}{trace}</article>')
     ref_html = "".join(f"<tr><td>{esc(s)}</td><td>{esc(c[0])}</td><td>{esc(c[1][:110])}</td><td class=\"{'bad' if is_flag(c[2]) else ''}\">{esc(c[2])}</td></tr>" for s, c in ref_rows) or '<tr><td colspan="4">No reference check has run yet.</td></tr>'
     files = []
     for f in sorted(glob.glob(P("*.md")) + glob.glob(P("*.txt"))):
@@ -276,32 +342,24 @@ def main():
         files.append(f"<tr><td>{esc(n)}</td><td>{esc(who)}</td><td>{when}</td></tr>")
     readas = read_as_counts(ev)
     brief = esc(rd(P("brief.md")))
+    draft = ""
+    if arg_written:
+        body = "\n".join(line for line in arg_txt.splitlines() if line not in tl or not line.strip()).strip()
+        draft = (f'<p class="label">Current argument</p><pre>{esc(body)}</pre>'
+                 '<a href="#claims">Inspect the claim checks ↓</a>')
     now = dt.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M (your computer's time)")
-    page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Session dashboard</title><style>
-:root{{--bg:#fbfaf7;--fg:#1d2327;--mute:#5f6b72;--card:#fff;--line:#e3e0d8;--red:#b3261e;--amber:#9a6200;--ok:#2e6b3a}}
-@media (prefers-color-scheme:dark){{:root{{--bg:#16191b;--fg:#e8e6e1;--mute:#a0a8ad;--card:#1f2326;--line:#33393d;--red:#ff8a80;--amber:#ffcc66;--ok:#8fd19e}}}}
-body{{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;margin:0;padding:16px;max-width:1000px;margin:auto}}
-h1{{font-size:1.3rem;margin:.2em 0}}h2{{font-size:1rem;margin:0 0 .4em}}section{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}}
-.strip{{color:var(--mute)}}ul.gaps{{margin:0;padding-left:1.2em}}li.red{{color:var(--red);font-weight:600}}li.amber{{color:var(--amber)}}li.ok{{color:var(--ok)}}
-table{{border-collapse:collapse;width:100%;font-size:13px}}td,th{{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}}td.bad{{color:var(--red);font-weight:600}}
-pre{{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,monospace;margin:0}}.n{{font-size:1.4rem;font-weight:700}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}}
-</style></head><body>
-<h1>Research Intelligence Engine · {esc(os.path.basename(sess))}</h1>
-<p class="strip">Mode: {esc(MODE_GLOSS.get(status.get('Mode', '?').strip(), status.get('Mode', '?')))} · step: {esc(status.get('Step','?'))} · round: {esc(status.get('Round','?'))} · built from the files by scripts/dashboard.py at {now}</p>
-<section><h2>Waiting on you</h2><p>{esc(status.get('Waiting on you','(not recorded in status.md)'))}</p><p class="strip">Next: {esc(status.get('Next',''))}</p></section>
-<section><h2>Needs a look</h2><ul class="gaps">{gap_html}</ul></section>
-<section><h2>Numbers</h2><div class="grid">
-<div><div class="n">{len(ev_ids)}</div>evidence items ({readas['full text']} full text · {readas['abstract only']} abstract only · {readas['no access']} no access)</div>
-<div><div class="n">{sum(1 for _, c in ref_rows if is_flag(c[2])) if ref_rows else 'none yet'}</div>{'reference flags (each paper once)' if ref_rows else 'reference check not run yet'}</div>
-<div><div class="n">{rounds}</div>Critic rounds ({esc(round_line)})</div>
-<div><div class="n">{agree}/{n_same}</div>decisions where you and the colleague agreed (its view shown after yours)</div>
-<div><div class="n">{f"{counts['VERIFIED']}/{counts['UNVERIFIED']}/{counts['CONTRADICTED']}" if fe_path else 'not run yet'}</div>Fresh eyes: verified / unverified / contradicted{' (' + esc(os.path.basename(fe_path)) + ')' if fe_path else ''}</div>
-<div><div class="n">{f"{n_open}/{len(th)}" if th else 'none yet'}</div>open threads without a recorded answer (open-threads.md)</div></div></section>
-<section><h2>Your brief{' · sealed ' + local(bseal) if bseal else ' · not sealed'}</h2><pre>{brief}</pre></section>
-<section><h2>Reference checks</h2><table><tr><th>File</th><th>Identifier</th><th>Resolves to</th><th>Flags</th></tr>{ref_html}</table></section>
-<section><h2>Files and who wrote them</h2><table><tr><th>File</th><th>Written by</th><th>Time (your computer's)</th></tr>{''.join(files)}</table></section>
-</body></html>"""
+    page = Template(rd(os.path.join(root, "templates", "dashboard.html"))).substitute(
+        name=esc(os.path.basename(sess)), workflow="Challenge" if challenge else "Full investigation",
+        mode=esc(MODE_GLOSS.get(mode, mode)), step=esc(status.get('Step','?')), round=esc(status.get('Round','?')),
+        now=now, waiting=esc(status.get('Waiting on you','(not recorded)')), next=esc(status.get('Next','')),
+        gaps=gap_html, open=open_html, reading=esc(origin), initial=esc(original(sess)), draft=draft,
+        defence=esc(rd(P('defence.md')).strip() or 'No closing response yet.'),
+        comparison=esc(rd(P('comparison.md')).strip()),
+        same=esc('Same-paper reading recorded. Check which papers the reader could open.' if same else
+                 same_gap or 'Same-paper reading not recorded.'),
+        report=esc(report), claims=''.join(cards),
+        evidence=f"{counted(len(ev_ids), 'evidence item')} · {readas['full text']} full text · {readas['abstract only']} abstract only · {readas['no access']} no access",
+        rounds=esc(rd(P("scope.md")).strip() or round_line), logged=esc(logged), refs=ref_html, brief=brief, files=''.join(files))
     write(P("dashboard.html"), page)
     reds = sum(1 for l, _ in gaps if l == "red")
     print(f"DASHBOARD {os.path.abspath(P('dashboard.html'))} · {reds} red gap(s), {len(gaps) - reds} amber (open it in a browser; reload after each step)")

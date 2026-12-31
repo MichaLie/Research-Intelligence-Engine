@@ -30,7 +30,7 @@ import urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _http import FetchError, fetch, fetch_json  # noqa: E402
 
-from _md import DOI_RE, utf8_console  # noqa: E402  (one DOI pattern for every script)
+from _md import DOI_RE, counted, utf8_console  # noqa: E402  (one DOI pattern for every script)
 PMID_RE = re.compile(r"\bPMID[:\s]*?(\d{1,9})\b", re.I)
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 STOP = set("a an the of in and or for to on by with from at as is are be its their this that via into than".split())
@@ -195,10 +195,14 @@ def parse_lines(lines):
     items, seen = [], set()
     for line in lines:
         dois = [d.rstrip(".*_:") for d in DOI_RE.findall(line)]
-        pmids = PMID_RE.findall(line)
+        without_dois = DOI_RE.sub(" ", line)
+        pmids = PMID_RE.findall(without_dois)
+        if not dois and re.fullmatch(r"\d{6,9}", line.strip()):
+            pmids = [line.strip()]
+            without_dois = ""
         if not dois and not pmids:
             continue
-        note = DOI_RE.sub("", PMID_RE.sub("", line))
+        note = PMID_RE.sub("", without_dois)
         note = re.sub(r"(https?://(dx\.)?doi\.org/)|[|*`#\-]+|\bdoi:?", " ", note, flags=re.I).strip(" .:;,")
         key = (dois[0].lower() if dois else "", pmids[0] if pmids else "")
         if key in seen:
@@ -266,7 +270,7 @@ def main():
             kinds[f] = kinds.get(f, 0) + 1
     by_kind = (" (" + ", ".join(f"{n} {k}" for k, n in sorted(kinds.items())) + ")") if kinds else ""
     out = [f"# Reference check ({cell(source)})", "",
-           f"Checked {len(rows)} papers at Crossref and PubMed (DataCite/doi.org for DOIs Crossref does not know): {n_flag} flagged{by_kind}. "
+           f"Checked {counted(len(rows), 'paper')} at Crossref and PubMed (DataCite/doi.org for DOIs Crossref does not know): {n_flag} flagged{by_kind}. "
            "Made by `scripts/check_refs.py`; do not edit by hand.", "",
            "| Identifier | Resolves to | Flags | Details |", "|---|---|---|---|"]
     for r in rows:
