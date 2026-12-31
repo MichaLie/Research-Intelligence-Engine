@@ -27,12 +27,28 @@ function drill() {
 function guide() {
   return title('About this preview','How it works','Keep the thinking with the researcher. Check the evidence behind every interpretation.')+`<div class="guide prose">
     <h2>Start with your own words</h2><p><a href="#challenge">Challenge</a> tests one interpretation in one focused round, with more if needed. <a href="#investigate">Investigate</a> expands a research question over two to five rounds. <a href="#practice">Practise</a> runs entirely here. Try the second fictional case on a different day.</p>
-    <h2>Open the local project</h2><p>For a live session, open the folder containing <code>AGENTS.md</code> and <code>scripts/</code> in a coding agent with Python 3.9 or later and web access. Paste the prepared session request there or just say “Challenge my interpretation”. You can use an agent that reads the instructions, including Claude Code, Codex or Gemini. Client support and isolation vary.</p>
+    <h2>Start with one line</h2><p>For this local preview, open the folder containing <code>START.md</code> in a coding agent. Paste the starter prompt or a prepared brief. The agent can handle setup with file access, Python 3.9+ and internet access for paper checks. It may ask for permission. The engine has no separate account, model download or Python packages.</p>
+    <p>Without local tools, choose <strong>Just check a passage in chat</strong> under Challenge. You supply the text. For an offline exercise with no AI usage, try the worked example or Practise.</p>
+    <h2>How much will it use?</h2>
+    <p>The local project takes under 1 MB of extracted files, before Git history, paper files or client logs. One test paper added about 50 KB of text. Longer investigations can use much more.</p>
+    <p>We gave three agents the same one-line request and an unpublished copy of this project. Each saved a dashboard and asked for the sentence and source in its first reply. These are the recorded tokens up to that question, rounded.</p>
+    <table><thead><tr><th scope="col">Client</th><th scope="col">New input</th><th scope="col">Cache reads</th><th scope="col">Output</th></tr></thead>
+    <tbody><tr><th scope="row">Codex</th><td>23,100</td><td>189,300</td><td>600</td></tr>
+    <tr><th scope="row">Claude Code</th><td>72,200</td><td>653,100</td><td>2,600</td></tr>
+    <tr><th scope="row">Gemini</th><td>79,400</td><td>547,700</td><td>16,800</td></tr></tbody></table>
+    <p>New input includes context each client brought to the session. Cache reads count reused context every time a model sees it. Output can include reasoning. This was one run per client with personal defaults and no manual downloads. These figures cannot predict your price or remaining allowance.</p>
+    <h2>Through the final handoff</h2>
+    <p>We continued each session with one paper, a judgement and a defence. The totals below include startup, additional readers and checks. Time excludes the gaps between chat turns.</p>
+    <table><thead><tr><th scope="col">Client</th><th scope="col">New input</th><th scope="col">Cache reads</th><th scope="col">Output</th></tr></thead>
+    <tbody><tr><th scope="row">Codex</th><td>158k</td><td>4.25m</td><td>18k</td></tr>
+    <tr><th scope="row">Claude Code</th><td>310k</td><td>5.28m</td><td>32k</td></tr>
+    <tr><th scope="row">Gemini</th><td>521k</td><td>7.31m</td><td>174k</td></tr></tbody></table>
+    <p>The sessions took about 7, 6 and 23 minutes respectively. Here “k” means thousand and “m” means million tokens. Codex reported a fresh investigator, Claude skipped a reading when its worker inherited the claim, and Gemini marked its context as shared. See <code>FIRST-RUN.md</code> in the project for the pilot and counting method.</p>
     <p>The coordinator seals your brief and prepares a question-only request. A separate reader can also check up to three named papers without seeing your view. Broader questions get searches for evidence on both sides. If a separate worker is unavailable, you can copy the investigator request into a clean chat. The coordinator records any shared context or skipped step. The investigator’s suggestions are leads to check. You write the conclusion.</p>
     <h2>Read the record</h2><p>Open the session’s <code>dashboard.html</code> and refresh after each step. The handoff lists checks, missing evidence and claims for a second reader. A matching quote does not establish a causal claim. A fresh chat may still inherit memory. An extra model can still read the same papers.</p>
     <h2>What leaves your computer?</h2><p>This page runs locally with no analytics, remote fonts or automatic uploads. Saved files contain your text. Copying sends text to the system clipboard. Only paste public material you have permission to share. Live sessions send what you share and open to your provider. Searches and identifier checks use PubMed, PubMed Central, Europe PMC, OpenAlex, Crossref, DataCite and doi.org. Following an external link opens that site.</p>
-    <p>Keep this page open while drafting. Reloading clears in-page work. Save anything you want to keep. Live sessions and their search logs stay in the local sessions folder. Go back to your agent and say “Resume my session” to continue.</p>
-    <h2>What has been tested?</h2><p>This is a local preview. The <a href="version-2.html#tested">previous simulation results</a> apply to earlier versions. New exercises and workflows have no demonstrated learning benefit or measured completion time.</p><p>Built by Michaela Liegertová with Claude, Gemini and OpenAI Codex. Text under CC BY 4.0, code under MIT.</p>
+    <p>Keep this page open while drafting. Reloading clears in-page work. Save anything you want to keep. Live sessions and their search logs stay in <code>RIE-work/sessions/</code>. Go back to the same workspace and say “Resume my session” to continue.</p>
+    <h2>What has been tested?</h2><p>The trial used a public paper and simulated researcher answers. It measured agent behaviour. Learning effects and typical completion times for people are unknown. The <a href="version-2.html#tested">previous simulation results</a> apply to earlier versions.</p><p>Built by Michaela Liegertová with Claude, Gemini and OpenAI Codex. Text under CC BY 4.0, code under MIT.</p>
   </div>`;
 }
 function render(focus=true) {
@@ -55,7 +71,8 @@ function message(s) {
 }
 async function copy(id) {
   const area=document.getElementById(id);
-  try {await navigator.clipboard.writeText(area.textContent);message(id==='only'?'Copied the question-only request.':'Copied the complete request for your session coordinator.');}
+  const confirmations={starter:'Copied. Paste into your coding agent.',passage:'Copied. Paste into an ordinary chat.',only:'Copied the question-only request.',whole:'Copied the complete request for your session coordinator.'};
+  try {await navigator.clipboard.writeText(area.textContent);message(confirmations[id]);}
   catch {
     const sel=getSelection(), range=document.createRange();range.selectNodeContents(area);
     sel.removeAllRanges();sel.addRange(range);
@@ -113,6 +130,8 @@ work.addEventListener('click',e=>{
     case 'back': current().stage=Math.max(current().stage-1,0);break;
     case 'switch': exercise=1-exercise;break;
     case 'save':save();return;
+    case 'copy-start':copy('starter');return;
+    case 'copy-passage':copy('passage');return;
     case 'copy-all':copy('whole');return;
     case 'copy-only':copy('only');return;
   }

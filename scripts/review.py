@@ -21,6 +21,9 @@ FIELDS = re.compile(r'^## (\d+) · [^\r\n]+$', re.M)
 OUTPUTS = ('analyst.md', 'evidence-*.md', 'critic-round-*.md', 'agents-synthesis.md')
 ROUTES = {'fresh': 'Question only, fresh context reported', 'shared': 'Context shared or uncertain',
           'skipped': 'No independent reading'}
+EXTRACTIONS = {'coordinator': 'Coordinator extraction, prior visible',
+               'separate': 'Separate source reader reported',
+               'shared': 'Source reader with shared or uncertain context'}
 
 
 def read(path):
@@ -31,12 +34,47 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def record_extraction(folder, route):
+    """Keep provenance distinct from the existence of an evidence table."""
+    meta = {'route': route, 'report': digest(folder / 'evidence-sources.md')}
+    path = folder / 'source-route.json'
+    if path.exists():
+        if json.loads(read(path)) != meta:
+            raise ValueError('The source route or its report changed. Preserve the earlier record.')
+        return
+    with path.open('x', encoding='utf-8') as f:
+        json.dump(meta, f, indent=2)
+
+
+def extraction(folder):
+    folder = Path(folder)
+    if not read(folder / 'evidence-sources.md').strip():
+        return 'No same-paper report.'
+    receipt = folder / 'source-route.json'
+    if not receipt.exists():
+        return 'Same-paper evidence, extraction route unconfirmed.'
+    try:
+        record = json.loads(read(receipt))
+        if record['report'] == digest(folder / 'evidence-sources.md'):
+            return EXTRACTIONS[record['route']] + '.'
+    except (OSError, KeyError, TypeError, ValueError):
+        pass
+    return 'Same-paper report or receipt changed. Extraction route unconfirmed.'
+
+
 def fields(text):
     matches = list(FIELDS.finditer(text))
     if [m[1] for m in matches] != list('123456') or len(re.findall(r'^## ', text, re.M)) != 6:
         raise ValueError('Keep all six numbered headings in brief.md, in order.')
     return [text[m.end():matches[i+1].start() if i+1 < len(matches) else None].strip()
             for i, m in enumerate(matches)]
+
+
+def check_question(q):
+    if not q or len(q.splitlines()) != 1 or len(q) > 700:
+        raise ValueError('Put just the neutral question on one line in section 1.')
+    if re.search(r'(?i)\b(?:my (?:guess|hypothesis)|I (?:expect|believe|suspect|think)|confidence(?!\s+intervals?\b))\b|\d+\s*%\s*(?:sure|confident)', q):
+        raise ValueError('Possible expectation in the question. Ask the author to separate it out.')
 
 
 def inputs(folder):
@@ -46,10 +84,7 @@ def inputs(folder):
         raise ValueError('The current brief must be sealed before preparing any role input.')
     values = fields(read(folder/'brief.md'))
     q = values[0]
-    if not q or len(q.splitlines()) != 1 or len(q) > 700:
-        raise ValueError('Put just the neutral question on one line in section 1.')
-    if re.search(r'(?i)\b(?:my (?:guess|hypothesis)|I (?:expect|believe|suspect|think)|confidence(?!\s+intervals?\b))\b|\d+\s*%\s*(?:sure|confident)', q):
-        raise ValueError('Possible expectation in the question. Ask the author to separate it out.')
+    check_question(q)
     prompt = read(ROOT/'roles/investigator.md').strip() + '\n' + q + '\n'
     # Keep the original headings for the other roles and deliberately omit section 2.
     template = 'challenge.md' if read(folder/'workflow.txt').strip() == 'challenge' else 'brief.md'

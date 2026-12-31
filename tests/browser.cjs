@@ -2,13 +2,37 @@
 // Pass firefox or webkit to change engine. RIE_SCREENS is an optional screenshot directory.
 const fs=require('node:fs/promises');
 const path=require('node:path');
+const os=require('node:os');
+const {execFileSync}=require('node:child_process');
 const assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
 const driver=process.argv[2]||'chromium';
 const engine=require('playwright')[driver];
 const url=pathToFileURL(path.resolve(__dirname,'../docs/index.html')).href;
 const output=process.env.RIE_SCREENS;
-async function test(browser, width){
+// Exercise the hosted link variant by fulfilling every request from local files.
+async function publishedLink(browser){
+  const ctx=await browser.newContext({serviceWorkers:'block'});
+  const origin='https://michalie.github.io/Research-Intelligence-Engine/';
+  const allowed=['index.html','style.css','app.js','controller.js','inputs.js','cases.js'];
+  const unexpected=[];
+  await ctx.route('**/*',async r=>{
+    const u=r.request().url();
+    const file=u.slice(origin.length);
+    if(!u.startsWith(origin)||!allowed.includes(file)){unexpected.push(u);return r.abort();}
+    return r.fulfill({path:path.resolve(__dirname,'../docs',file)});
+  });
+  const p=await ctx.newPage();
+  await p.goto(origin+'index.html');
+  const prompt=await p.locator('#starter').textContent();
+  assert.equal(prompt,"I'd like to use https://github.com/MichaLie/Research-Intelligence-Engine to challenge my interpretation of a paper. Let's get started.");
+  await p.getByRole('link',{name:'Investigate',exact:true}).click();
+  await p.getByRole('heading',{name:'Investigate a question'}).waitFor();
+  assert((await p.locator('#starter').textContent()).includes('Engine to investigate a research question.'));
+  assert.deepEqual(unexpected,[]);
+  await ctx.close();
+}
+async function test(browser, width, dashboard){
   const ctx=await browser.newContext({viewport:{width,height:width<600?844:920},acceptDownloads:true});
   const p=await ctx.newPage(),errors=[];
   p.setDefaultTimeout(5000);
@@ -34,6 +58,26 @@ async function test(browser, width){
   }
   await heading('Challenge my interpretation');
   await check('home');
+  const prompt = p.locator('#starter');
+  assert((await prompt.textContent()).includes('challenge my interpretation'));
+  assert(!(await prompt.textContent()).includes('Users/'));
+  assert.equal(await p.locator('form:visible').count(),0);
+  await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t}},configurable:true}));
+  await click('Copy starter prompt');
+  assert.equal(await p.evaluate(()=>window.copied),await prompt.textContent());
+  await p.locator('details.budget summary').first().click();
+  await check('budget');
+  await p.locator('details.passage summary').click();
+  await click('Copy passage prompt');
+  const chat=await p.evaluate(()=>window.copied);
+  assert(chat.includes('No tools, files, web searches or other agents.'));
+  assert(!chat.includes('Users/')&&!chat.includes('Private cue'));
+  await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw new Error('test denied clipboard')}},configurable:true}));
+  await click('Copy passage prompt');
+  assert.equal(await p.evaluate(()=>getSelection().toString()),chat);
+  await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t}},configurable:true}));
+  await p.locator('details.optional summary').click();
+  await check('brief');
   await click('Review the two inputs');
   assert.equal(await p.locator('input:invalid').count(),1);
   await fill('q','I think the answer is no');
@@ -72,6 +116,9 @@ async function test(browser, width){
   assert.equal(await p.locator('[name=view]').inputValue(),'Private cue 91% <h1>injected</h1>');
   await click('Investigate','link');
   await heading('Investigate a question');
+  await click('Copy starter prompt');
+  assert((await p.evaluate(()=>window.copied)).includes('investigate a research question'));
+  await p.locator('details.optional summary').click();
   await p.locator('.skip').focus();await p.keyboard.press('Enter');
   assert.equal(await p.evaluate(()=>document.activeElement.id),'work');
   assert.equal(new URL(p.url()).hash,'#investigate');
@@ -105,12 +152,28 @@ async function test(browser, width){
   await click('How it works','link');
   await heading('How it works');
   await check('guide');
+  await p.goto(dashboard);
+  assert.equal(await p.locator('.record:visible').count(),0);
+  assert((await p.locator('.action').textContent()).includes('What sentence'));
+  assert((await p.locator('.welcome').textContent()).includes('Resume my session'));
+  await check('dashboard');
   assert.deepEqual(errors,[]);
   console.log(driver+' · '+width+'px · intake, isolated packet, demonstration, two exercises, exports and offline checks passed');
   await ctx.close();
 }
 (async()=>{
-  const browser=await engine.launch({headless:true,timeout:20000});
-  try {for(const w of [1366,390,320])await test(browser,w);}
-  finally{await browser.close();}
+  const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'rie-launch-'));
+  try {
+    execFileSync(process.env.PYTHON || 'python3',['-B',path.resolve(__dirname,'../start.py'),'challenge'],{cwd:tmp});
+    const sessions=path.join(tmp,'RIE-work','sessions');
+    const name=(await fs.readFile(path.join(sessions,'ACTIVE'),'utf8')).trim();
+    const dashboard=pathToFileURL(path.join(sessions,name,'dashboard.html')).href;
+    const browser=await engine.launch({headless:true,timeout:20000});
+    try {
+      for(const w of [1366,390,320])await test(browser,w,dashboard);
+      await publishedLink(browser);
+      console.log(driver+' · hosted launch links passed on local fixtures');
+    }
+    finally{await browser.close();}
+  } finally {await fs.rm(tmp,{recursive:true,force:true});}
 })().catch(err=>{console.error(err);process.exitCode=1;});

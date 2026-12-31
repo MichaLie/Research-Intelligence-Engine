@@ -22,11 +22,19 @@ pre{font:15px/1.6 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhe
 .readings{border-left:4px solid var(--green);padding:5px 16px;margin-top:14px}
 .card{background:#f2f6f1;padding:16px;border-radius:8px}.card>p:first-child{margin-top:0;font:20px/1.3 Georgia,serif}
 footer{padding:24px 0 0} @media(max-width:600px){body{padding:14px}section,details{padding:16px}h1{font-size:2rem}}
+.record{display:grid;min-width:0;gap:18px}.ready .record,.active .welcome{display:none}.ready .action{padding:clamp(22px,5vw,54px)}
+.ready .action h2{max-width:34ch;font-size:clamp(26px,4vw,42px);margin:18px 0}
+.ready .grid{gap:20px}.ready h2{font-size:1.75rem}
 </style></head>
-<body><header><span class="label">Research Intelligence Engine · $workflow</span><h1>$name</h1>
-<p class="meta">$mode · $step · Round $round · $now</p></header>
+<body class="$phase"><header><span class="label">Research Intelligence Engine · $workflow</span>
+<h1>$headline</h1><p class="meta">$progress</p></header>
 <main>
-<section class="action"><p class="label">Your turn</p><h2>$waiting</h2><p>$next</p>$draft</section>
+<section class="action"><p class="label">$label</p><h2>$waiting</h2><p>$next</p>$draft</section>
+<div class="grid welcome">
+<section><h2>What happens next?</h2><p>Record your view and what could change it. $plan</p><p class="meta">Your agent will say which readers could work separately and which checks it could run.</p></section>
+<section><h2>Come back anytime</h2><p>Return to the same workspace and say “Resume my session”. Reload this page to see the latest saved step.</p><p class="meta">Your AI provider can see the conversation. Research services receive paper identifiers or search terms.</p></section>
+</div>
+<div class="record">
 <section><h2>Needs a look</h2><ul>$gaps</ul><p class="meta">Checks describe these files only. A matching quotation can still support the wrong inference.</p>$open</section>
 <section><h2>Where your view changed</h2><p>$reading</p>
 <div class="grid"><div class="readings"><span class="label">Original view and test</span><pre>$initial</pre></div>
@@ -37,6 +45,7 @@ footer{padding:24px 0 0} @media(max-width:600px){body{padding:14px}section,detai
 <section><h2>Evidence and access</h2><p>$evidence</p><p>$rounds</p><p>$logged</p><p class="meta">Search records cover calls made with session logging. Check the original tables for unlogged searches, study overlap and design limits.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Reference checks"><table><thead><tr><th>Report</th><th>Identifier</th><th>Resolves to</th><th>Flags</th></tr></thead><tbody>$refs</tbody></table></div></section>
 <details><summary>Read the original brief</summary><pre>$brief</pre></details>
-<details><summary>Session files and their authors</summary><p class="meta">Refresh after each step. Authorship is inferred from filenames.</p><div class="scroll" tabindex="0" role="region" aria-label="Files"><table><thead><tr><th>File</th><th>Expected author</th><th>Local time</th></tr></thead><tbody>$files</tbody></table></div></details>
-</main><footer class="meta">Private session · Read the handoff before sharing. <a href="https://michalie.github.io/agent-risk-atlas/">Explore the Atlas</a></footer>
+<details><summary>Session files and their authors</summary><p class="meta">Refresh after each step. Expected roles are inferred from filenames. Consult the recorded routes for context and access limits.</p><div class="scroll" tabindex="0" role="region" aria-label="Files"><table><thead><tr><th>File</th><th>Expected role</th><th>Local time</th></tr></thead><tbody>$files</tbody></table></div></details>
+</div>
+</main><footer class="meta">Local session · $name · <a href="https://michalie.github.io/agent-risk-atlas/">Explore the Atlas</a></footer>
 </body></html>

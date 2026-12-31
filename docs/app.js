@@ -40,27 +40,53 @@ function roadmap(full) {
     <circle cx="180" cy="19" r="5" fill="#ffcf80"/><circle cx="180" cy="109" r="5" fill="#89dfc4"/>
     <g text-anchor="middle" fill="#fff" font-size="15" font-family="system-ui"><text x="180" y="49">Question alone</text><text x="180" y="87">Your interpretation</text></g>
   </svg>
-  <div class="legend"><i class="dot"></i><p><strong>The investigator</strong> sees only your question and looks for explanations you may have missed.</p>
+  <div class="legend"><i class="dot"></i><p><strong>The investigator</strong> considers alternatives from the question alone, when a separate context is available.</p>
   <i class="dot mint"></i><p><strong>The critic</strong> tests your reading against the papers. What else could explain the result?</p></div>
   <p>${full?'Follow new leads over two to five rounds.':'Start with one round.'} You decide which argument survives.</p></div>
   ${privacy}<details><summary>What can still go wrong?</summary><p>The wording of a question can give a hunch away. A new chat can share memory, tools or model biases. Check which evidence overlaps before treating two readings as independent.</p><div class="tags before">${atlas('B6','Your hunch, adopted')} ${atlas('E2','Shared blind spots')}</div></details></aside>`;
 }
+const passagePrompt = 'Help me check one sentence against a short public passage. Stay in this chat. No tools, files, web searches or other agents. Ask for the sentence, passage and its location together. Wait for me to say what the passage measures and which assumption is weakest before giving your reading. Then point to the exact words that support or limit my claim and ask what I can defend. Leave the final wording to me. State that the source and wider literature were not independently checked.';
+function starter(full) {
+  const published = location.origin==='https://michalie.github.io' && location.pathname.startsWith('/Research-Intelligence-Engine/');
+  const localPrompt = full
+    ? 'Use the Research Intelligence Engine in this folder to investigate a research question. Start with START.md.'
+    : 'Use the Research Intelligence Engine in this folder to challenge my interpretation of a paper. Start with START.md.';
+  const purpose=full?'investigate a research question':'challenge my interpretation of a paper';
+  const prompt=published?`I'd like to use https://github.com/MichaLie/Research-Intelligence-Engine to ${purpose}. Let's get started.`:localPrompt;
+  return `<section class="launch" aria-labelledby="launch-title">
+    <h2 id="launch-title">Use with my AI agent</h2>
+    <p>${published?'Start in an empty workspace in':'Open this preview folder in'} Codex, Claude Code or Gemini in Antigravity. Paste one line to get started.</p>
+    <div class="snippet"><p id="starter">${esc(prompt)}</p>
+    ${button('copy-start','Copy starter prompt')}</div>
+    <p class="tip">${full?'Have a research question and a decision in mind.':'Have one sentence and a public paper or passage handy.'} You can answer in the chat.</p>
+    <details class="budget"><summary>Downloads, space &amp; token use</summary>
+    <p>Already have this folder? There’s no second download. A fresh copy takes under 1 MB of files before papers or Git history. Your agent needs file access, Python 3.9+ and web access for live checks. No Python packages to install.</p>
+    <p>${full?'A full investigation involves several searches and readers. Its total token use has not been measured.':'Starting the one-paper route used about 23,000–80,000 new input tokens in three trial chats, plus output and cached context. Reading a paper and checking claims cost more.'} <a href="#guide">See the measurements</a>.</p>
+    </details>
+    ${full?'':`<details class="budget passage"><summary>Just check a passage in chat</summary>
+    <p>Use this shorter request in an ordinary chat. The prompt alone is about 95 tokens. No setup, saved dashboard or separate reader. Your provider can see what you paste.</p>
+    <div class="snippet"><p id="passage">${esc(passagePrompt)}</p>${button('copy-passage','Copy passage prompt','alt')}</div>
+    </details>`}
+  </section>`;
+}
 function start() {
   const d=current(), full=route==='investigate', demo=d===drafts.example;
   const heading=demo?'How cool is a tree-lined street?':full?'Investigate a question':'Challenge my interpretation';
-  const info=demo?'A fictional worked example. Edit the starting view if you like, then test it against three short excerpts.':full?'Set out your hypotheses and what could separate them. Prepare a full literature investigation in your coding agent.':'Bring a sentence from a paper, a hypothesis or a decision. Write down what would change your mind before you see another reading.';
-  return title(demo?'Example · Urban ecology':full?'Full investigation':'One focused round',heading,info,demo?button('own','Use my own question','alt'):full?'':button('example','Try a worked example','alt'))+
-  `<div class="cols"><form class="sheet" data-form="brief">
+  const info=demo?'A fictional worked example. Edit the starting view if you like, then test it against three short excerpts.':full?'Set out competing explanations, decide what evidence would separate them and follow the most useful leads.':'What can you actually say on the strength of a paper? Check a sentence against the evidence and decide what you can defend.';
+  const quick=full?'':`<section class="try"><div><h2>Try it now</h2><p>A street, three excerpts and one assumption to test.</p><span class="tip">Offline · No account · Zero AI tokens</span></div>${button('example','Try a worked example','alt')}</section>`;
+  return title(demo?'Example · Urban ecology':full?'Full investigation':'One focused round',heading,info,demo?button('own','Use my own question','alt'):'')+
+  `<div class="cols"><div class="sheet">${demo?'':starter(full)+quick+`<details class="optional" ${d.q||d.view||d.test||d.sources?'open':''}><summary>Prepare a written brief here instead</summary>`}
+  <form data-form="brief">
   ${step(0,demo?['Brief','Read','Compare','Defend']:['Draft','Review & share'])}
   ${field('q','Your question',{rows:demo?3:1,fixed:demo,tip:'Keep the population and outcome. Leave out your expected result.',hint:'What is the relationship between …?'})}
   ${field('view',full?'What do you expect, and how confident are you?':'Your interpretation and confidence',{hint:full?'I expect … because …':'One claim, then a separate sentence on confidence.'})}
   ${field('test',full?'Your hypotheses and a finding that could rule out each':'What would change your mind?',{rows:full?3:2,hint:full?'Give two or three explanations and a test for each.':'An observation that would make me reconsider is …'})}
   ${field('sources','Papers or observations',{tip:'Include what you think each paper shows and a DOI or PMID if available. Write “none” if starting fresh.',fixed:demo})}
-  ${!demo&&!full?`<div class="scope"><label><input type="checkbox" name="wider" ${d.wider?'checked':''}> Also search beyond these papers</label><p class="tip">For a question about up to three named papers, start with those. Broader claims always get a search for evidence on both sides.</p></div>`:''}
+  ${!demo&&!full?`<div class="scope"><label><input type="checkbox" name="wider" ${d.wider?'checked':''}> Also search beyond these papers</label><p class="tip">Start with up to three named papers. A claim about the field needs a wider search.</p></div>`:''}
   ${full?field('purpose','What decision depends on the answer?',{rows:1})+field('methods','Methods, standards or versions to check',{rows:1,hint:'Write “none” if not applicable.'}):''}
   <div class="actions">${submit(demo?'Examine the evidence':'Review the two inputs')}${button('save','Save draft','quiet')}</div>
   <p class="tip before">${demo?'All results in this example are invented.':'This prepares a brief. Literature searches run in your coding agent.'}</p>
-  </form>${roadmap(full)}</div>`;
+  </form>${demo?'':'</details>'}</div>${roadmap(full)}</div>`;
 }
 function brief(d) {
   const labels=route==='investigate'?fullLabels:challengeLabels;

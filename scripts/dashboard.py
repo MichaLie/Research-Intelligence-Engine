@@ -31,7 +31,7 @@ from string import Template
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _md import col, counted, evidence_rows, is_flag, rd, read_as_counts, refcheck_rows, tables, utf8_console, verdict_counts, write  # noqa: E402
-from review import reading, original, digest
+from review import reading, original, digest, extraction, fields as brief_fields
 from audit import tools, current_report, claim_table, evidence_issues
 from open_threads import answers, threads, decisions, open_note  # noqa: E402
 
@@ -47,7 +47,7 @@ WHO = {"brief.md": "you", "reading-notes.md": "you", "argument.md": "you", "refl
 
 
 WHO.update({"independent.md": "investigator", "investigator.txt": "script", "case.md": "script",
-            "source-request.txt": "script", "evidence-sources.md": "source reader", "scope.md": "colleague", "source-gap.md": "colleague",
+            "source-request.txt": "script", "evidence-sources.md": "same-paper evidence", "scope.md": "colleague", "source-gap.md": "colleague",
             "claim.md": "you", "defence.md": "you", "comparison.md": "you", "workflow.txt": "script",
             "thread-notes.md": "you", "tools.md": "colleague"})
 
@@ -118,8 +118,12 @@ def main():
     bseal = first_seal("brief.md")
     challenge = rd(P("workflow.txt")).strip() == "challenge"
     tpl = rd(os.path.join(root, "templates", "challenge.md" if challenge else "brief.md"))
+    starting = (status.get("Step") == "0 · start" and not seals and os.path.isfile(P("brief.md"))
+                and rd(P("brief.md")).strip() == tpl.strip()
+                and not any(glob.glob(P(g)) for g in AGENT_GLOBS))
     if not os.path.exists(P("brief.md")) or rd(P("brief.md")).strip() == tpl.strip():
-        gaps.append(("amber", "Your brief is not written yet."))
+        if not starting:
+            gaps.append(("amber", "Your brief is not written yet."))
     elif not bseal:
         gaps.append(("red" if any(glob.glob(P(g)) for g in AGENT_GLOBS) else "amber", "Your brief is not sealed."))
     agent_files = sorted({f for g in AGENT_GLOBS for f in glob.glob(P(g))})
@@ -289,8 +293,12 @@ def main():
     elif route in ("skipped", "shared"):
         gaps.append(("amber", "Independent reading skipped." if route == "skipped"
                      else "Shared or uncertain context. Treat this as another reading of the same case."))
-    if converging and challenge and not same and not same_gap:
-        gaps.append(("amber", "Same-paper reading missing. " + (same_gap or "Check source access.")))
+    if same_gap:
+        gaps.append(("amber", "Same-paper reading limits. " + same_gap))
+    elif converging and challenge and not same:
+        gaps.append(("amber", "Same-paper reading missing. Check source access."))
+    elif same and "unconfirmed" in extraction(sess):
+        gaps.append(("amber", extraction(sess)))
     if converging and route in ("fresh", "shared") and not rd(P("comparison.md")).strip():
         gaps.append(("amber", "No comparison with the first reading recorded."))
     if os.path.exists(P("handoff.md")) and not rd(P("defence.md")).strip():
@@ -348,15 +356,38 @@ def main():
         draft = (f'<p class="label">Current argument</p><pre>{esc(body)}</pre>'
                  '<a href="#claims">Inspect the claim checks ↓</a>')
     now = dt.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M (your computer's time)")
+    starting = starting and not gaps and not arg_written
+    waiting = status.get("Waiting on you", "(not recorded)")
+    action = status.get("Next", "")
+    label = "Your turn"
+    if starting:
+        action = "Answer in your agent’s chat. Share only public material that you have permission to use."
+    elif waiting.strip().lower() == "nothing":
+        if os.path.isfile(P("handoff.md")):
+            label, waiting, action = "Session saved", action, status.get("Stop reason", "")
+            draft += '<p><a href="handoff.md">Open the handoff</a></p>'
+        else:
+            label, waiting, action = "In progress", action, "No response needed yet. Refresh after the next step."
+    headline = "Your session is ready" if starting else os.path.basename(sess)
+    if bseal:
+        try:
+            question = brief_fields(rd(P("brief.md")))[0]
+            if question and len(question) <= 165:
+                headline = question
+        except ValueError:
+            pass
+    progress = f"Saved locally · {now}" if starting else " · ".join([
+        MODE_GLOSS.get(mode, mode), status.get("Step", "?"), "Round " + status.get("Round", "?"), now])
     page = Template(rd(os.path.join(root, "templates", "dashboard.html"))).substitute(
         name=esc(os.path.basename(sess)), workflow="Challenge" if challenge else "Full investigation",
-        mode=esc(MODE_GLOSS.get(mode, mode)), step=esc(status.get('Step','?')), round=esc(status.get('Round','?')),
-        now=now, waiting=esc(status.get('Waiting on you','(not recorded)')), next=esc(status.get('Next','')),
+        headline=esc(headline), progress=esc(progress),
+        phase="ready" if starting else "active", label=label, waiting=esc(waiting), next=esc(action),
+        plan=("Read the crucial passage before seeing the critique. Then defend one conclusion."
+              if challenge else "Compare your hypotheses, weigh evidence on both sides and choose which leads to follow."),
         gaps=gap_html, open=open_html, reading=esc(origin), initial=esc(original(sess)), draft=draft,
         defence=esc(rd(P('defence.md')).strip() or 'No closing response yet.'),
         comparison=esc(rd(P('comparison.md')).strip()),
-        same=esc('Same-paper reading recorded. Check which papers the reader could open.' if same else
-                 same_gap or 'Same-paper reading not recorded.'),
+        same=esc(extraction(sess) + (' ' + same_gap if same_gap else '')),
         report=esc(report), claims=''.join(cards),
         evidence=f"{counted(len(ev_ids), 'evidence item')} · {readas['full text']} full text · {readas['abstract only']} abstract only · {readas['no access']} no access",
         rounds=esc(rd(P("scope.md")).strip() or round_line), logged=esc(logged), refs=ref_html, brief=brief, files=''.join(files))

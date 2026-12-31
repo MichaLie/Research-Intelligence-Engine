@@ -41,6 +41,20 @@ h3{font-size:23px;letter-spacing:-.02em}
 .sheet,.panel,.question,.readout,.notice{border:1px solid var(--line);border-radius:14px;padding:clamp(20px,2.45vw,32px);background:var(--white)}
 .panel{padding:24px}
 .sheet>.line{margin-bottom:20px}
+.launch>p,.budget p+p{margin-top:10px}
+.snippet{margin:18px 0 12px;padding:18px 20px;background:#edf4ef;border-left:3px solid var(--teal);border-radius:0 10px 10px 0}
+.snippet p{font:15px/1.53 var(--mono);user-select:all;white-space:pre-wrap}
+.snippet button{margin-top:16px}
+.budget{border:0;padding:0;margin-top:8px;font-size:15px}
+.try{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);margin-top:20px;padding:22px 0 4px;flex-wrap:wrap}
+.try>div{flex:1 1 232px}.try h2{font-size:27px;margin-bottom:6px}
+.try .tip{color:var(--teal);display:block;margin-top:6px}
+.optional{padding-top:16px}
+.optional[open] form{margin-top:26px}
+.guide table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;font-size:15px}
+.guide th,.guide td{text-align:right;border-bottom:1px solid var(--line);padding:10px 4px}
+.guide th:first-child,.guide td:first-child{text-align:left}
+@media(max-width:560px){.snippet{padding:14px}.snippet p{font-size:14px}.snippet button,.try button{width:100%}.guide table{font-size:13px}.guide th,.guide td{padding:8px 2px}}
 .field{display:block;margin:0 0 18px;font-size:16px;font-weight:600}
 .field:last-child{margin-bottom:0}
 .scope{margin-bottom:20px}

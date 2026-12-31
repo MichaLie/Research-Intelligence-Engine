@@ -16,7 +16,7 @@ SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import new_session
 import review
-from _md import rd, utf8_console, verdict_counts, write
+from _md import rd, utf8_console, verdict_counts, write, ids_in
 from audit import current_report
 
 WORK = Path.cwd() / "RIE-work"
@@ -121,12 +121,26 @@ def seal(s, name):
     return len(json.loads(rd(s / "seals.json"))[name])
 
 
+def matched_text(s, pmcid):
+    """Match the article header, never an incidental citation in the body."""
+    text = rd(s / "papers" / "mine" / (pmcid + ".txt"))
+    header = "\n".join(line for line in text.splitlines()[:6] if line.startswith(("DOI: ", "PMID: ")))
+    identifiers = rd(s / "my-papers.txt")
+    wanted_doi, wanted_pmid = ids_in(identifiers, identifiers)
+    got_doi, got_pmid = ids_in(header, header)
+    return bool(f"PMCID: {pmcid}" in text.splitlines()[:6] and
+                (wanted_doi & got_doi or wanted_pmid & got_pmid))
+
+
 def challenge(s, a):
     require(rd(s / "workflow.txt").strip() == "challenge", "Follow workflows/investigate.md for Full.")
     step = a.action
+    require(not (s / "handoff.md").exists() or step == "finish",
+            "This round already has a handoff. Resume to inspect it or start a new round.")
     if step == "brief":
         require(not (s / "investigator.json").exists(), "Already recorded. Use resume.")
         values = review.fields(rd(s / "brief.md"))
+        review.check_question(values[0])
         require(all(values[:4]), "Fill the first four fields in brief.md with the author's answers.")
         require_text(s, "claim.md")
         require(rd(s / "claim.md").strip() in values[1], "Keep the exact claim in section 2.")
@@ -137,6 +151,12 @@ def challenge(s, a):
         return
     if step == "reading":
         require(a.route and a.source, "Specify --route and --source.")
+        require(all(re.fullmatch(r"PMC\d+", n) for n in a.pmcid), "Use a public PMCID, e.g. PMC1234567.")
+        require(not any(s.glob("evidence-*.md")), "Evidence exists. Use resume to inspect this reading.")
+        ids = rd(s / "my-papers.txt").strip().splitlines()
+        require(len(ids) <= 3 and all(re.fullmatch(r"(?:10\.\d{4,9}/\S+|(?:PMID[: ]+)?\d{1,9})", x.strip(), re.I)
+                                      for x in ids), "Use one DOI or PMID per line. See CHALLENGE.md for wider searches.")
+        require(not a.pmcid or ids, "Add the corresponding DOI or PMID before requesting full text.")
         if not (s / "investigator.json").exists():
             review.record(s, a.route, a.source)
         else:
@@ -147,23 +167,25 @@ def challenge(s, a):
     require(route in review.ROUTES, description)
     print(description, flush=True)
     if step == "reading":
-        ids = rd(s / "my-papers.txt").strip().splitlines()
+        status(s, "2 · source", "Recorded the investigator route", "Check the supplied material", "Nothing")
         if ids:
-            require(len(ids) <= 3 and all(re.fullmatch(r"(?:10\.\d{4,9}/\S+|(?:PMID[: ]+)?\d{1,9})", x.strip(), re.I)
-                                          for x in ids), "Use one DOI or PMID per line. See CHALLENGE.md for wider searches.")
             request = review.source_packet(s)
             run("check_refs", s / "my-papers.txt", "--out", s / "refcheck-mine.md")
             for number in a.pmcid:
-                require(re.fullmatch(r"PMC\d+", number), "Use a public PMCID, e.g. PMC1234567.")
                 run("fulltext", number, "--out", s / "papers/mine", "--session", s)
+                require(matched_text(s, number), f"Could not match {number} to the original DOI or PMID. "
+                        "Leave the source unverified until resolved.")
             print("Check identifiers and flags before dispatch.\n" + request)
         else:
             print("No public IDs. Record the access limit in source-gap.md. No source was checked.")
-        status(s, "2 · source", "Recorded the investigator route", "Check the supplied material", "Nothing")
+        run("dashboard", s, quiet=True)
     elif step == "evidence":
         require_text(s, "scope.md")
         if (s / "evidence-sources.md").exists():
             run("check_role", "source-reader", s / "evidence-sources.md")
+            if a.by:
+                review.record_extraction(s, a.by)
+            print(review.extraction(s))
         else:
             require_text(s, "source-gap.md")
         if any(s.glob("evidence-*.md")):
@@ -173,7 +195,7 @@ def challenge(s, a):
         status(s, "3 · evidence", "Recorded the available evidence and gaps", "Read the decisive passage",
                "What was measured? Which link in your interpretation is weakest?")
     elif step == "compare":
-        require_text(s, "reading-notes.md", "weakest-point.md", "comparison.md")
+        require_text(s, "scope.md", "reading-notes.md", "weakest-point.md", "comparison.md")
         if (s / "critic-round-1.md").exists():
             run("check_role", "challenge-critic", s / "critic-round-1.md")
         print(review.original(s))
@@ -181,7 +203,7 @@ def challenge(s, a):
         status(s, "4 · compare", "Recorded your reading", "Compare the readings and revisit your test",
                "Your conclusion with evidence IDs, its main limit and how your confidence changed")
     elif step == "argument":
-        require_text(s, "defence.md", "argument.md")
+        require_text(s, "reading-notes.md", "weakest-point.md", "comparison.md", "defence.md", "argument.md")
         k = seal(s, "argument.md")
         status(s, "5 · argument", f"Saved argument v{k}", f"Check claims in fresh-eyes-v{k}.md", "Nothing")
     else:
@@ -220,6 +242,8 @@ def main():
             cmd.add_argument("--pmcid", action="append", default=[])
         if step == "finish":
             cmd.add_argument("--stop", help="Reason for stopping with unresolved claims or no final reader")
+        if step == "evidence":
+            cmd.add_argument("--by", choices=review.EXTRACTIONS, help="Who extracted the evidence?")
     a = p.parse_args()
     if a.action == "practice":
         print((ROOT / "docs/index.html").as_uri() + "#practice")

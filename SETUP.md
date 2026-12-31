@@ -1,54 +1,53 @@
-# Getting started with this local preview
+# Start with a link, a folder or a passage
 
-Keep the entire engine folder together. If you have the local ZIP, extract it first. You should see `AGENTS.md` alongside `docs/`, `roles/`, `scripts/` and `templates/`. The published project may still be on an earlier version.
+**Have an AI coding agent already?** Give it the repository link and one sentence about your goal. Use an empty, writable work folder you can find again. The agent can handle the download and setup. You may see normal permission prompts.
 
-## Try it in a browser
+> I'd like to use [repository address] to challenge my interpretation of a paper. Let's get started.
 
-Open `docs/index.html`. **Try a worked example** takes you from an initial interpretation to a conclusion you defend. **Practise** opens two fictional journal-club cases. Both run locally with JavaScript enabled, even offline.
+**This build is local.** The public GitHub link still opens the earlier release. For this preview, point the agent to the extracted folder or open it in your agent and say “Challenge my interpretation of a paper. Start with START.md.” The [start page](docs/index.html) has a copy button. You do not need to fill in the form. To explore a wider question, say “Start a full investigation”.
 
-To use your own material, fill in **Challenge** or **Investigate**, then choose **Review the two inputs**. Read the question on its own. Would a reader already know which answer you favour? Edit it if so. Save a draft before reloading the page. A saved draft or a copy on your clipboard is still just text.
+## What you need
 
-## Run a live session
+| To do this | What you need | What it uses |
+|---|---|---|
+| Try an example or practise | Open `docs/index.html` in a browser with JavaScript enabled | Offline after download. No account or model tokens. |
+| Check a passage | Copy **Just check a passage in chat** from the page into your usual chat. Supply a short public passage with its location. | No local setup. About 95 tokens for the prompt alone, then your text, client context and replies. No saved review or independent verification. |
+| Save a Challenge | A coding agent that can access files, run Python 3.9+ and reach the web for paper checks | A fresh copy is under 1 MB of extracted files. Allow several MB for Git and sessions, plus space for papers. Client logs and caches are separate. |
+| Investigate a question | The same tools and separate role contexts | Two to five rounds with broader searches. Total usage is unmeasured. |
 
-You need Python 3.9 or later, web access and a coding agent that can read local files and run Python. The engine's scripts use the standard library. The agent may require a separate subscription or credentials. Client capabilities and permissions vary.
+Python's standard library is enough. An agent can clone the project with Git, use a trusted ZIP or reuse an existing copy. The engine requires no local language model, database, new account or API key. Your AI client may have subscription or usage limits. Do not enter credentials in a research brief. If your client cannot run Python, you can still try a passage or an offline exercise. If you choose to install Python later, use [python.org](https://www.python.org/downloads/).
 
-1. Open **the folder containing `AGENTS.md`** in the coding agent. You can use Codex, Claude Code or another client that can follow a local instruction file. `CLAUDE.md` and `GEMINI.md` point to the same instructions. If the client does not load them, ask it to read `AGENTS.md` first.
-2. Paste **Copy session request** from the browser, or type “Challenge my interpretation” for one claim or “Start a full investigation” for a wider question. Prepare one neutral question, your view and confidence, what would change your mind and any paper identifiers. For Full, include your competing explanations, decision and methods.
-3. Review the coordinator's account of what will be shared. The coordinator saves your brief and seals a copy before requesting a second view. The default investigator gets only a question. Your interpretation and confidence belong in a separate field. The short route can also compare up to three supplied papers against the question. Select **Also search beyond these papers** to include a wider search.
-4. Read the decisive evidence before hearing the agents’ interpretations. You decide what to pursue, defend your argument and review the claim checks. Ask to pause whenever you wish.
+## How many tokens?
 
-The agent checks Python at startup. On Windows the command may be `py -3`, and on macOS or Linux it is usually `python3`. If needed, install [Python](https://www.python.org/downloads/). Review permissions in your own client. The included `.claude/settings.json` lists commands for the engine scripts and edits under `sessions/` and `learning/`. The engine has no step that needs your email, contacts or a public upload.
+An opening message is short, but coding agents also read instructions, schemas and tool results. In the [three-client pilot](FIRST-RUN.md) reaching the first research prompt used about **23,000–80,000 new input tokens** plus cache reads and output. One complete paper exercise used about **158,000–521,000 new input tokens**, 18,000–174,000 output tokens and millions of repeated cache reads. This is a sample from configured clients. Check your provider's usage display for your own allowance. There is no guaranteed cap.
+
+To keep the scope small, specify one paper and ask to stop after the decisive passage. Ask before widening the search or opening supplements if you want to limit the work. For a single excerpt use the chat-only prompt. To spend no model tokens, choose the offline example.
+
+## What happens next
+
+1. **Bring one sentence and a public source.** A DOI, PMID, link or passage is enough to get started. The agent may ask for a neutral question, your confidence and what observation could change your mind. You approve any wording it proposes for the question. Your view and your eventual argument remain yours.
+2. **Check the record.** The coordinator saves your starting view and test. A seal is a dated local copy with a checksum. The investigator, if available, considers the question alone. A separate reader can check up to three named papers. A question about the whole field needs a wider search to support a broad conclusion.
+3. **Judge the evidence first.** Read the key passage and identify the weakest link before seeing the critique. Decide what to defend, cite the evidence IDs, explain the limits and update your confidence. A separate checker can review the fit of each citation. Stop when you wish.
+
+For a longer prepared request, use **Prepare a written brief here instead**, then **Review the two inputs**. Check for hints in the question before sharing. Only the complete request goes to the coordinator. A draft downloaded from the browser is plain text.
 
 ### If the client cannot start an isolated investigator
 
-After the brief is sealed, open **Manual handoff** or use the exact investigator request the coordinator supplies. Copy only that request into a new approved chat outside the project, without inherited memory or files. Return the original reply and tell the coordinator if you saw it early. If you cannot establish a fresh context, record the reading as shared or skip it. The separate source reader gets only the question and public identifiers in another context. The other roles may need a new chat **inside** the project to read their assigned files.
+The short route can continue with the gap recorded. By default you will not need to juggle several chats. If you want another reader, ask for **Manual handoff** after your brief is saved. Copy just the question-only packet into an approved blank chat outside this project with no shared history, files or memory. Return the original reply and tell the coordinator if you saw it early. The source reader needs a different context, with the question and public identifiers only.
 
-A recorded fresh context is a declaration. It cannot prove the absence of shared memory, provider defaults, model biases or overlapping evidence.
+A fresh context is a reported route. The software cannot certify the absence of shared memory or model bias. Inspect the record to see whether a worker received the earlier claim, had access to files or used the same evidence.
 
 ## Keep the record
 
-- Open `sessions/<date>-<name>/dashboard.html` and reload it after each step. It shows what is waiting on you, the original view, the later defence, claim checks and remaining gaps. Only the files on disk are checked.
-- The coordinator saves progress in `status.md`. Return to this folder and say **“Resume my session”**. A browser draft does not create a session.
-- `handoff.md` is for you to review before giving it to a colleague. It includes your question, earlier position, current argument, checks and open questions. Make a separate copy for sharing. Review it for private content, unsupported claims and accurate AI disclosure. The engine never sends it.
-- `learning/LOG.md` is a private record across sessions when you choose to use it. Keep a backup of `sessions/` and `learning/` before changing versions. Keep older sessions with their original engine when possible.
+- The agent links to `RIE-work/sessions/<date>-<name>/dashboard.html` in the workspace. Refresh it for the latest saved step. No local server is needed.
+- Say **“Resume my session”** in the same workspace to pick up from `status.md`. If you want a separate session, say so. Work from the earlier version can remain under `sessions/` with its original engine.
+- Check `handoff.md` for unresolved claims, missing sources and accurate AI disclosure before sharing. The engine never sends it. The optional learning log lives in `RIE-work/learning/LOG.md`.
+- Keep a private backup of `RIE-work/` before replacing the engine, especially if you started inside its folder. Keep the software version used to create your record.
 
 ## What leaves your computer
 
-The start page has no analytics, remote fonts or automatic submissions. It holds drafts during that page visit. Copy uses your system clipboard and Save creates a local file. Following an external link opens that site.
+The start page has no analytics, remote fonts or automatic submissions. Reloading clears in-page drafts. Copy uses your system clipboard. Save creates a local file. Following an external link opens that site.
 
-In a live session, the agent provider can receive the material you give the agent and the files it reads. An outside reader may use another provider or search service. The scripts send search terms and identifiers to PubMed, PubMed Central, Europe PMC, OpenAlex, Crossref, DataCite and doi.org as needed. Readers may also open public sources on publisher or repository sites. Use only material your institution and provider allow. Keep sensitive data and unpublished results out of cloud chats.
+Your provider can receive your messages and the files an agent reads, including paper excerpts. A separate reader may involve another provider if you choose one. The scripts send search terms and identifiers to PubMed, PubMed Central, Europe PMC, OpenAlex, Crossref, DataCite and doi.org as needed. Readers may open public sources on publisher or repository sites. Use only material your institution and provider allow. Keep sensitive data and unpublished results out of cloud chats.
 
-Session folders may contain exact searches, paper text, identifiers, answers and agent responses in plain text. The tool log is a local record of instrumented calls. It cannot see unlogged browser activity. Git ignores `sessions/` and `learning/`, but a cloud-synced folder or backup may still copy them.
-
-## If something goes wrong
-
-- **No results** means a query ran successfully and returned zero. **Failed** means the result is unknown. A logging failure means the record may be incomplete. Keep the error visible even when a retry works.
-- If Europe PMC returns a server error, the full-text script can try PubMed Central. It saves that copy only for a matching PMCID with an explicit recognised Creative Commons licence and a body. Short text, inaccessible articles and unchecked quotes stay visible. A download does not establish that someone read the Methods.
-- Missing an article? Use a copy you are permitted to share in `papers/mine/` inside the session. The quote checker uses locally saved plain text. A PDF may still need a manual comparison.
-- A claim check belongs to the sealed argument version. After changing an argument or evidence, request a fresh check. Do not copy an old verdict forward as a new one.
-
-## Development checks
-
-From the engine folder run `python3 -B -m unittest discover -s tests` for offline tests. After editing a brief template or `roles/investigator.md`, rebuild the browser inputs with `python3 scripts/build_start.py`. The test suite checks for drift.
-
-Optional browser checks use Node.js and Playwright with the corresponding browsers installed. Run `node tests/browser.cjs` for Chromium, `node tests/browser.cjs webkit` or `node tests/browser.cjs firefox`. No Node installation is needed to use the start page or the engine.
+Session folders can contain paper text, exact searches, answers and agent responses in plain text. The tool log covers instrumented calls only. Git ignores the work folder by default. Cloud sync and backups may still copy it.

@@ -26,11 +26,11 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _md import col, is_flag, rd, refcheck_rows, tables, utf8_console, verdict_counts, write  # noqa: E402
 from audit import current_report, tools, evidence_issues
-from review import reading, original
+from review import reading, original, extraction
 from open_threads import answers, decisions, open_note, threads  # noqa: E402
 
-QUESTION_FILES = ("second-reader-questions.md", "supervisor-questions.md")  # AGENTS.md §9 step 0; the second name is read only for sessions made before the rename
-READER_FILE = "second-reader.md"  # AGENTS.md §0 step 4, the researcher's own words
+QUESTION_FILES = ("second-reader-questions.md", "supervisor-questions.md")  # Also read the legacy name.
+READER_FILE = "second-reader.md"  # Optional handoff recipient in the researcher's own words.
 NOBODY = re.compile(r"^\s*\(?\s*(nobody|no one|none|no|skip|skipped|not named|n/a|-)\s*\)?\s*\.?\s*$", re.I)
 
 
@@ -141,13 +141,14 @@ def main():
                 db = (cells[ci].strip().lower() if ci is not None and ci < len(cells) else "") or "database not recorded"
                 dbs[db] = dbs.get(db, 0) + 1
     n_searches = sum(dbs.values())
-    ran = [label for label, pat in (("Investigator", "independent.md"), ("Source reader", "evidence-sources.md"), ("Deep Analyst", "analyst.md"), ("Librarian for", "evidence-for*.md"), ("Librarian against", "evidence-against*.md"), ("Critic", "critic-round-*.md"),
+    ran = [label for label, pat in (("Investigator", "independent.md"), ("Deep Analyst", "analyst.md"), ("Librarian for", "evidence-for*.md"), ("Librarian against", "evidence-against*.md"), ("Critic", "critic-round-*.md"),
                                     ("Fresh eyes", "fresh-eyes*.md"), ("Deep Analyst synthesis", "agents-synthesis.md")) if glob.glob(P(pat))]
     rc_lines = [next((l for l in rd(f).splitlines() if l.startswith("Checked ")), "") for f in glob.glob(P("refcheck-*.md"))]
     ai_md = "\n".join([
         f"- Session folder: {os.path.basename(s)}; brief sealed {dates('brief.md') or '(not sealed)'}; argument sealed {n_arg} time(s)"
         + (f", last {seals['argument.md'][-1]['sealed_at'][:10]}" if n_arg else "") + ".",
         f"- Roles with output files on record — {', '.join(ran) or 'none'}.",
+        f"- Same-paper evidence — {extraction(s)}",
         f"- Literature searches logged by the Librarians: {n_searches}" + (f" ({', '.join(f'{k}: {v}' for k, v in sorted(dbs.items()))}; from the evidence files' query logs)." if dbs else "."),
         f"- Reference checks (scripts/check_refs.py; Crossref, PubMed, DataCite, doi.org): {len(rc_lines)} run(s). Quote check: {qc_line.split(' Made by')[0]}",
         f"- Current Fresh eyes report — {os.path.basename(fe_path) or 'none matched'}.",
@@ -184,6 +185,7 @@ def main():
 {rd(P("comparison.md")).strip() or "(no comparison with an independent reading recorded)"}
 
 ### Reading of the same papers (agent text if available)
+{extraction(s)}
 {rd(P("source-gap.md")).strip()}
 {named_section(rd(P("evidence-sources.md")), "Observations") or "(no separate observations recorded)"}
 {named_section(rd(P("evidence-sources.md")), "Limits")}

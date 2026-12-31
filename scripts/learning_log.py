@@ -32,8 +32,9 @@ def main():
         print(__doc__)
         sys.exit(2)
     s = sys.argv[1].rstrip("/")
-    root = os.path.dirname(os.path.dirname(os.path.abspath(s))) if os.path.basename(
-        os.path.dirname(os.path.abspath(s))) == "sessions" else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    parent = os.path.dirname(os.path.abspath(s))
+    root = (os.path.dirname(parent) if os.path.basename(parent) == "sessions"
+            else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     P = lambda n: os.path.join(s, n)
     brief = rd(P("brief.md"))
     sec = lambda n: re.search(rf"^## {n} ·.*?\n(.*?)(?=^## |\Z)", brief, re.S | re.M)

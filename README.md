@@ -2,13 +2,15 @@
 
 **What can I actually write on the strength of these papers?**
 
-In a coding agent, share this repository link and say **“I’d like to challenge my interpretation of a paper. Let's get started.”** Bring a sentence and a public paper. Your agent can download the engine, check Python and save a dashboard. No manual install for an equipped agent.
+Give a coding agent the repository link and say **“I’d like to challenge my interpretation of a paper. Let’s get started.”** Bring one sentence and a public source. Your agent can fetch the engine, check Python and save a dashboard.
 
 **For agents starting a session** · Read [START.md](START.md) now. From the workspace run `python3 -B RIE/start.py challenge` for one paper or claim. Inside this repository omit `RIE/`. Stop at the launcher's question. No reviewer choice up front.
 
-**Try it without an agent** · Open [the local start page](docs/index.html) and choose **Try a worked example**. No account or model tokens. The [setup guide](SETUP.md) covers downloads, space, token use and privacy.
+**Try it without an agent** · Open [the local start page](docs/index.html) and choose **Try a worked example**. No account or model tokens. For a smaller live check, copy **Just check a passage in chat**.
 
-Local preview · The public repository and [published concept page](https://michalie.github.io/Research-Intelligence-Engine/) still describe the earlier release. To use this preview, give your agent the local folder or ZIP.
+**Local preview** · The public repository and [published concept page](https://michalie.github.io/Research-Intelligence-Engine/) still describe the earlier release. To use this preview, point your agent at this folder or extract its ZIP.
+
+**What it takes** · Under 1 MB of extracted files, Python 3.9+ with no extra packages and an agent with file and web access for live checks. In our [three-client pilot](FIRST-RUN.md) a saved start took 26–129 seconds and about 23,000–80,000 new input tokens, plus output and cache reads. A full paper check used considerably more. [Setup, space and privacy](SETUP.md)
 
 ## Three ways in
 
@@ -24,7 +26,7 @@ The worked example and practice cases run offline. For your own question the pag
 
 1. **You** write the question, your interpretation, your confidence and what would change your mind. The coordinator saves a timestamped copy.
 2. **The independent investigator**, when available, receives a neutral question only, without the papers or a literature search. It proposes alternatives, an observation that could distinguish them and search leads. A reader who tackles a different outcome may appear to disagree with you. Compare the questions first.
-3. **The source reader**, or a clearly identified coordinator if no other reader is available, can check up to three named papers against that same question, without your interpretation. Ask for a wider search when you want one. A claim about the field as a whole gets searches in both directions even if you supply papers.
+3. **The source reader** can check up to three named papers from the question and identifiers. If the coordinator extracts the evidence instead, it has seen your view. Ask for a wider search when you want one. Claims about the entire field need a wider search in both directions.
 4. **The critic** knows your claim. You get the decisive passages and identify the weakest link before seeing the criticism or the first reading.
 5. **You** write the argument. **Fresh eyes**, when available, checks the fit of each claim with its evidence. You decide what to revise or leave unresolved. The dashboard and handoff keep the original expectation, eventual defence and remaining gaps together.
 
@@ -45,7 +47,7 @@ This covers selected literature and judgement risks in the [Atlas](https://micha
 ## Project guide
 
 - [Start](START.md) · [Short route](CHALLENGE.md) · [Full guide](workflows/investigate.md) · [Role prompts](roles/) · [Tests](tests/)
-- [Earlier simulations](docs/version-2.html#tested) apply to earlier versions. Completion time and learning effects for this preview remain unmeasured. The agents-first comparison is exploratory.
+- [Earlier simulations](docs/version-2.html#tested) apply to earlier versions. Human completion time and learning effects remain unmeasured. The agents-first comparison is exploratory.
 - Live sessions can send your material to AI providers and public bibliographic services. Keep private data out. Review the handoff before sharing. [Details](SETUP.md#what-leaves-your-computer)
 - [Questions and problems](https://github.com/MichaLie/Research-Intelligence-Engine/issues) · [Release citation](CITATION.cff) · The original version remains under the git tag v1.0.
 
