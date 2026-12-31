@@ -62,12 +62,20 @@ function guide() {
 function render(focus=true) {
   clearTimeout(timer);notice.textContent='';
   route=location.hash.slice(1);
-  if(!routes.includes(route)) route='challenge';
-  document.querySelectorAll('header a:not(.brand)').forEach(a=>{
+  if(!routes.includes(route)) route='home';
+  document.querySelectorAll('header a').forEach(a=>{
     if(a.hash==='#'+route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
-  const d=current();
-  work.innerHTML=route==='guide'?guide():route==='practice'?drill():d===drafts.example?examplePage():d.stage?reviewDraft():start();
+  if(route==='home'){
+    work.replaceChildren(homepage);
+    homepage.querySelector('#starter').textContent=starterPrompt(false);
+    homepage.querySelector('.direct').hidden=false;
+  } else if(route==='example'){
+    if(!drafts.example.q)Object.assign(drafts.example,exampleDraft);
+    work.innerHTML=examplePage();
+  } else {
+    work.innerHTML=route==='guide'?guide():route==='practice'?drill():current().stage?reviewDraft():start();
+  }
   const heading=work.querySelector('h1');
   document.title=heading.textContent+' · Research Intelligence Engine';
   if(focus){heading.focus({preventScroll:true});window.scrollTo(0,0);}
@@ -133,8 +141,8 @@ work.addEventListener('click',e=>{
   const action=e.target.closest('button')?.dataset.action;
   if(!action)return;
   switch(action){
-    case 'example': example=true;if(!drafts.example.q)Object.assign(drafts.example,exampleDraft);break;
-    case 'own': example=false;break;
+    case 'example': location.hash='example';return;
+    case 'own': location.hash='challenge';return;
     case 'back': current().stage=Math.max(current().stage-1,0);break;
     case 'switch': exercise=1-exercise;break;
     case 'save':save();return;

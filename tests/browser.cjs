@@ -14,7 +14,7 @@ const output=process.env.RIE_SCREENS;
 async function publishedLink(browser){
   const ctx=await browser.newContext({serviceWorkers:'block'});
   const origin='https://michalie.github.io/Research-Intelligence-Engine/';
-  const allowed=['index.html','style.css','app.js','controller.js','inputs.js','cases.js'];
+  const allowed=['index.html','style.css','home.css','app.js','controller.js','inputs.js','cases.js'];
   const unexpected=[];
   await ctx.route('**/*',async r=>{
     const u=r.request().url();
@@ -26,9 +26,14 @@ async function publishedLink(browser){
   await p.goto(origin+'index.html');
   const prompt=await p.locator('#starter').textContent();
   assert.equal(prompt,"I'd like to use https://github.com/MichaLie/Research-Intelligence-Engine to challenge my interpretation of a paper. Let's get started.");
-  await p.getByRole('link',{name:'Investigate',exact:true}).click();
+  await p.getByRole('link',{name:'Start an investigation',exact:true}).click();
   await p.getByRole('heading',{name:'Investigate a question'}).waitFor();
   assert((await p.locator('#starter').textContent()).includes('Engine to investigate a research question.'));
+  await p.goto(origin+'index.html#example');
+  await p.getByRole('heading',{name:'How cool is a tree-lined street?'}).waitFor();
+  await p.getByRole('link',{name:'Research Intelligence Engine home'}).click();
+  await p.locator('.opening').waitFor();
+  assert.equal(await p.locator('#starter').textContent(),prompt);
   assert.deepEqual(unexpected,[]);
   await ctx.close();
 }
@@ -56,8 +61,20 @@ async function test(browser, width, dashboard){
     const file=await ready;const data=await fs.readFile(await file.path(),'utf8');
     assert(data.includes(contains),file.suggestedFilename());
   }
-  await heading('Challenge my interpretation');
+  await heading('Your judgement first. Then the agents.');
   await check('home');
+  assert.equal(await p.locator('.defences .risk').count(),4);
+  for(const [id,dest] of [['B6','#challenge'],['F1','light.html'],['A4','#investigate'],['D3','#practice']]){
+    const row=p.locator('.defences li').filter({hasText:id});
+    assert.equal(await row.locator('.risk').getAttribute('href'),'https://michalie.github.io/agent-risk-atlas/#'+id);
+    assert.equal(await row.locator('a').last().getAttribute('href'),dest);
+  }
+  assert.equal(await control('Open Light','link').getAttribute('href'),'light.html');
+  await click('Try a worked example','link');
+  await heading('How cool is a tree-lined street?');
+  assert.equal(new URL(p.url()).hash,'#example');
+  await click('Research Intelligence Engine home','link');
+  await heading('Your judgement first. Then the agents.');
   const prompt = p.locator('#starter');
   assert((await prompt.textContent()).includes('challenge my interpretation'));
   assert(!(await prompt.textContent()).includes('Users/'));
@@ -65,6 +82,13 @@ async function test(browser, width, dashboard){
   await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t}},configurable:true}));
   await click('Copy starter prompt');
   assert.equal(await p.evaluate(()=>window.copied),await prompt.textContent());
+  const copied=await prompt.textContent();
+  await click('Challenge my interpretation','link');
+  await heading('Challenge my interpretation');
+  await check('challenge');
+  assert.equal(await prompt.textContent(),copied);
+  await click('Copy starter prompt');
+  assert.equal(await p.evaluate(()=>window.copied),copied);
   await p.locator('details.budget summary').first().click();
   await check('budget');
   await p.locator('details.passage summary').click();
@@ -113,6 +137,7 @@ async function test(browser, width, dashboard){
   await fill('change','Weaker now.');
   await download('Save my reasoning','Weaker now.');
   await click('Start my own challenge');
+  await heading('Challenge my interpretation');
   assert.equal(await p.locator('[name=view]').inputValue(),'Private cue 91% <h1>injected</h1>');
   await click('Investigate','link');
   await heading('Investigate a question');

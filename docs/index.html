@@ -4,19 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
+  <meta name="description" content="Use AI to test claims against scientific papers. Record your own judgement first, compare explanations and decide what the evidence supports. A companion to the Agent Risk Atlas.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <title>Research Intelligence Engine</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="home.css">
   <script defer src="cases.js"></script>
   <script defer src="inputs.js"></script>
   <script defer src="app.js"></script>
   <script defer src="controller.js"></script>
 </head>
 <body>
-  <a class="skip" href="#work">Skip to the exercise</a>
+  <a class="skip" href="#work">Skip to content</a>
   <header><div class="wrap bar">
-    <a class="brand" href="#challenge" aria-label="Research Intelligence Engine, challenge">
+    <a class="brand" href="#home" aria-label="Research Intelligence Engine home">
       <svg viewBox="0 0 42 38" width="42" height="38" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
         <path d="M2 5Q17 5 21 19T40 33M2 33Q17 33 21 19T40 5"/>
         <circle cx="21" cy="19" r="5" fill="#f3bd72" stroke="#183d3b"/>
@@ -29,6 +31,86 @@
     <a class="help" href="#guide">How it works</a>
   </div></header>
   <main class="wrap" id="work" tabindex="-1">
+    <div class="home">
+      <section class="opening" aria-labelledby="principle">
+        <div class="pitch">
+          <p class="eyebrow">A companion to the <a href="https://michalie.github.io/agent-risk-atlas/" target="_blank" rel="noopener noreferrer">Agent Risk Atlas <span aria-hidden="true">↗</span></a></p>
+          <h1 id="principle" tabindex="-1">Your judgement first. <em>Then the agents.</em></h1>
+          <p class="echo">If you tell an AI what you think, it may echo you. <span>If you ask it first, its answer may shape your own.</span></p>
+          <p class="purpose">The Engine helps students and researchers test claims against scientific papers. You record your own interpretation, compare explanations and decide what the evidence supports.</p>
+          <div class="first-steps">
+            <a class="btn" href="#example">Try a worked example <span aria-hidden="true">→</span></a>
+            <a class="btn alt" href="light.html" target="_blank" rel="noopener">Open Light <span aria-hidden="true">↗</span></a>
+            <a class="deeper" href="#investigate">Start an investigation <span aria-hidden="true">→</span></a>
+          </div>
+          <p class="tip">The example runs offline without AI. Light helps you check one claim in two chat messages.</p>
+        </div>
+        <figure class="reading-map" aria-labelledby="map-title">
+          <figcaption class="small">Inside a saved review</figcaption>
+          <h2 id="map-title">Your research question</h2>
+          <svg class="fork" viewBox="0 0 400 56" fill="none" aria-hidden="true">
+            <path d="M200 6 C200 36 96 14 96 50"/>
+            <path d="M200 6 C200 36 304 14 304 50"/>
+            <circle cx="200" cy="6" r="5"/><circle cx="96" cy="50" r="4"/><circle cx="304" cy="50" r="4"/>
+          </svg>
+          <div class="pair">
+            <div>
+              <p class="small">Question alone</p>
+              <h3>Independent investigator</h3>
+              <p>What else could explain the result? How could we tell the explanations apart?</p>
+            </div>
+            <div>
+              <p class="small">Claim and papers</p>
+              <h3>Critic</h3>
+              <p>What did the authors actually measure? Does your wording go beyond the evidence?</p>
+            </div>
+          </div>
+          <svg class="fork join" viewBox="0 0 400 56" fill="none" aria-hidden="true">
+            <path d="M200 6 C200 36 96 14 96 50"/>
+            <path d="M200 6 C200 36 304 14 304 50"/>
+            <circle cx="200" cy="6" r="5"/><circle cx="96" cy="50" r="4"/><circle cx="304" cy="50" r="4"/>
+          </svg>
+          <p class="verdict">You decide what to defend.</p>
+          <p class="qualification">A separate investigator needs a fresh context. The saved review records whether one was available.</p>
+        </figure>
+      </section>
+
+      <section class="direct" hidden aria-labelledby="agent-title">
+        <div><h2 id="agent-title">Use my AI agent</h2><a href="#challenge">Challenge my interpretation <span aria-hidden="true">→</span></a></div>
+        <p id="starter"></p>
+        <button type="button" class="alt" data-action="copy-start">Copy starter prompt</button>
+      </section>
+
+      <section class="bridge" aria-labelledby="risks-heading">
+        <div class="bridge-title">
+          <h2 id="risks-heading">The Atlas maps the risks. <em>The Engine lets you practise the defences.</em></h2>
+          <a class="deeper" href="https://michalie.github.io/agent-risk-atlas/" target="_blank" rel="noopener noreferrer">Explore the Agent Risk Atlas <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="bridge-labels small" aria-hidden="true"><span>What can go wrong</span><span>How to check it</span><span>Try it</span></div>
+        <ul class="defences">
+          <li>
+            <a class="risk" href="https://michalie.github.io/agent-risk-atlas/#B6" target="_blank" rel="noopener noreferrer"><span>B6</span> The agent adopts your hunch</a>
+            <p>Give a separate investigator the question without your answer. Compare the alternatives it raises with your own.</p>
+            <a href="#challenge">Challenge <span aria-hidden="true">→</span></a>
+          </li>
+          <li>
+            <a class="risk" href="https://michalie.github.io/agent-risk-atlas/#F1" target="_blank" rel="noopener noreferrer"><span>F1</span> You defer to the agent</a>
+            <p>Write down your judgement and what would change it. Then ask a fresh chat to read the excerpts before it sees your claim.</p>
+            <a href="light.html" target="_blank" rel="noopener">Light <span aria-hidden="true">↗</span></a>
+          </li>
+          <li>
+            <a class="risk" href="https://michalie.github.io/agent-risk-atlas/#A4" target="_blank" rel="noopener noreferrer"><span>A4</span> A search confirms your view</a>
+            <p>Set out competing explanations. Look for evidence that could rule out the one you favour.</p>
+            <a href="#investigate">Investigate <span aria-hidden="true">→</span></a>
+          </li>
+          <li>
+            <a class="risk" href="https://michalie.github.io/agent-risk-atlas/#D3" target="_blank" rel="noopener noreferrer"><span>D3</span> The report outruns the evidence</a>
+            <p>Read a fictional report. Decide which claims the passages support and give your reasons before seeing the key.</p>
+            <a href="#practice">Practise <span aria-hidden="true">→</span></a>
+          </li>
+        </ul>
+      </section>
+    </div>
     <noscript>Enable JavaScript for the local exercises. For a live session, open this folder in a coding agent, read AGENTS.md and ask to challenge an interpretation.</noscript>
   </main>
   <div id="notice" role="status" aria-live="polite"></div>

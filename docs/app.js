@@ -2,7 +2,8 @@
 // A file:// companion. No network, persistence, tracking or model calls.
 const work = document.querySelector('#work');
 const notice = document.querySelector('#notice');
-const routes = ['challenge','investigate','practice','guide'];
+const homepage = work.querySelector('.home');
+const routes = ['home','challenge','investigate','practice','guide','example'];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const atlas = (id,name) => `<a href="https://michalie.github.io/agent-risk-atlas/#${id}" target="_blank" rel="noopener noreferrer">${id} · ${esc(name)} ↗</a>`;
 const button = (action,text,cls='') => `<button type="button" class="${cls}" data-action="${action}">${text}</button>`;
@@ -18,8 +19,8 @@ const back = (text='Back') => button('back','← '+text,'quiet');
 const fresh = () => ({stage:0});
 const drafts = {challenge:fresh(),investigate:fresh(),example:fresh()};
 const practice = [fresh(),fresh()];
-let route, example=false, exercise=0;
-function current() {return route==='practice'?practice[exercise]:example && route==='challenge'?drafts.example:drafts[route];}
+let route, exercise=0;
+function current() {return route==='practice'?practice[exercise]:drafts[route];}
 const exampleDraft = {
   q:'How does urban tree cover relate to summer temperatures on residential streets?',
   view:'Two studies show that people on tree-lined streets breathe air about 3 °C cooler. I am fairly confident.',
@@ -46,13 +47,16 @@ function roadmap(full) {
   ${privacy}<details><summary>What can still go wrong?</summary><p>The wording of a question can give a hunch away. A new chat can share memory, tools or model biases. Check which evidence overlaps before treating two readings as independent.</p><div class="tags before">${atlas('B6','Your hunch, adopted')} ${atlas('E2','Shared blind spots')}</div></details></aside>`;
 }
 const passagePrompt = 'Help me check one sentence against a short public passage. Stay in this chat. No tools, files, web searches or other agents. Ask for the sentence, passage and its location together. Wait for me to say what the passage measures and which assumption is weakest before giving your reading. Then point to the exact words that support or limit my claim and ask what I can defend. Leave the final wording to me. State that the source and wider literature were not independently checked.';
-function starter(full) {
-  const published = location.origin==='https://michalie.github.io' && location.pathname.startsWith('/Research-Intelligence-Engine/');
+const published = location.origin==='https://michalie.github.io' && location.pathname.startsWith('/Research-Intelligence-Engine/');
+function starterPrompt(full) {
   const localPrompt = full
     ? 'Use the Research Intelligence Engine in this folder to investigate a research question. Start with START.md.'
     : 'Use the Research Intelligence Engine in this folder to challenge my interpretation of a paper. Start with START.md.';
   const purpose=full?'investigate a research question':'challenge my interpretation of a paper';
-  const prompt=published?`I'd like to use https://github.com/MichaLie/Research-Intelligence-Engine to ${purpose}. Let's get started.`:localPrompt;
+  return published?`I'd like to use https://github.com/MichaLie/Research-Intelligence-Engine to ${purpose}. Let's get started.`:localPrompt;
+}
+function starter(full) {
+  const prompt=starterPrompt(full);
   return `${full?'':'<div class="light-entry"><div><p class="num">One paper · Two messages</p><p>Already have the excerpts? Check a claim in a fresh chat. No setup.</p></div><a href="light.html" target="_blank" rel="noopener">Open Light <span aria-hidden="true">↗</span></a></div>'}
   <section class="launch" aria-labelledby="launch-title">
     <h2 id="launch-title">Use with my AI agent</h2>
