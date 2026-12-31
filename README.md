@@ -8,13 +8,11 @@ The [Research Intelligence Engine](https://michalie.github.io/Research-Intellige
 
 **The [Agent Risk Atlas](https://michalie.github.io/agent-risk-atlas/) maps the risks. The Engine lets you practise the defences.**
 
-An agent can [adopt your hunch](https://michalie.github.io/agent-risk-atlas/#B6) without checking it. In a saved review, you can give an **independent investigator** just the question. It looks for other explanations without seeing your answer. A critic sees your claim and tests it against the papers.
+An agent can [adopt your hunch](https://michalie.github.io/agent-risk-atlas/#B6) without checking it. In a saved review with a coding agent, you can give an **independent investigator** just the question. It looks for other explanations without seeing your answer. A critic sees your claim and tests it against the papers.
 
-**[Try a worked example](https://michalie.github.io/Research-Intelligence-Engine/#example)** · **[Open Light](https://michalie.github.io/Research-Intelligence-Engine/light.html)** · **[Start an investigation](https://michalie.github.io/Research-Intelligence-Engine/#investigate)**
-
-The example runs offline without AI. Light helps you check one claim in two chat messages. For a wider investigation, bring a question and a coding agent.
-
-*Using the local preview?* Open [the start page in your copy](docs/index.html). The public site still shows the earlier release.
+- **[Try a guided example](https://michalie.github.io/Research-Intelligence-Engine/#example)** · Read three short excerpts and decide what you can defend. Works offline without AI.
+- **[Check my sentence (Light)](https://michalie.github.io/Research-Intelligence-Engine/light.html)** · One paper. Two messages in your usual AI chat. No installation.
+- **[Start an investigation](https://michalie.github.io/Research-Intelligence-Engine/#investigate)** · Explore a wider question with a coding agent.
 
 ## Choose your starting point
 
@@ -22,14 +20,14 @@ The example runs offline without AI. Light helps you check one claim in two chat
 
 | What you bring | Choose | What you do |
 |---|---|---|
-| A sentence and up to four excerpts from one source | **[Light](LIGHT.md)** | Record your judgement privately. Ask a fresh chat to read the excerpts before it sees your claim. Use a second message to check your wording. |
+| A sentence and up to four short excerpts from one public paper | **[Light](https://michalie.github.io/Research-Intelligence-Engine/light.html)** | Record your judgement privately. Copy the first message into a new chat so the AI reads the excerpts without your claim. The second shares your sentence and notes for critique. |
 | A sentence, an interpretation or a decision | **Challenge** | Put your view on record. Read the crucial evidence, compare another explanation and defend one conclusion. One focused round by default. |
 | An open question | **Investigate** | State competing hypotheses, search for evidence on both sides, choose what to pursue over two to five rounds and compare your final argument with a separate synthesis. |
 | A class, a journal club or some time to practise | **Practise** | Check five claims against fictional excerpts. Give reasons before seeing the key. Try the second case later. [Teaching notes](PRACTICE.md) |
 
-**Light** needs a browser and a chat. To keep a copy of the worksheet, download the [single HTML file](docs/RIE-Light.html) and open it locally. On GitHub, choose **Download raw file**. No clone, Python, API key or installation. [How to use it and what we measured](LIGHT.md)
+**Light** prepares both messages for you to paste into the same chat. Paste passages into the worksheet or use a DOI to look for an open copy and select excerpts. To keep the worksheet, download the [single HTML file](docs/RIE-Light.html) and open it in your browser. On GitHub, choose **Download raw file**. No clone, Python or API key needed. [How to use it and what we measured](LIGHT.md)
 
-**For a saved review**, give your coding agent the project folder or repository link and say **“I’d like to challenge my interpretation of a paper. Let’s get started.”** Bring one sentence and a public source. For a wider question, say **“Start a full investigation.”** Your agent can fetch the engine, check Python and save a dashboard.
+**Use a coding agent** for a saved review. Give it the project folder or repository link and say **“I’d like to challenge my interpretation of a paper. Let’s get started.”** Bring one sentence and a public source. For a wider question, say **“Start a full investigation.”** Your agent can fetch the engine, check Python and save a dashboard.
 
 **What a saved review takes** · Under 1 MB of extracted files, Python 3.9+ with no extra packages and an agent with file and web access for live checks. In our [three-client pilot](FIRST-RUN.md) a saved start took 26–129 seconds and about 23,000–80,000 new input tokens, plus output and cache reads. A full paper check used considerably more. [Setup, space and privacy](SETUP.md)
 
@@ -68,6 +66,7 @@ This covers selected literature and judgement risks in the [Atlas](https://micha
 
 ## Project guide
 
+- With a downloaded copy, open `docs/index.html` in your browser. The local preview includes changes that are still awaiting publication.
 - [Light and its trials](LIGHT.md) · [Start](START.md) · [Short route](CHALLENGE.md) · [Full guide](workflows/investigate.md) · [Role prompts](roles/) · [Tests](tests/)
 - [Earlier simulations](docs/version-2.html#tested) apply to earlier versions. Human completion time and learning effects remain unmeasured. The agents-first comparison is exploratory.
 - Live sessions can send your material to AI providers and public bibliographic services. Keep private data out. Review the handoff before sharing. [Details](SETUP.md#what-leaves-your-computer)

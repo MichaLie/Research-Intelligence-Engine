@@ -57,9 +57,9 @@ function starterPrompt(full) {
 }
 function starter(full) {
   const prompt=starterPrompt(full);
-  return `${full?'':'<div class="light-entry"><div><p class="num">One paper · Two messages</p><p>Already have the excerpts? Check a claim in a fresh chat. No setup.</p></div><a href="light.html" target="_blank" rel="noopener">Open Light <span aria-hidden="true">↗</span></a></div>'}
+  return `${full?'':'<div class="light-entry"><div><p class="num">One paper · Two messages</p><p>Use your usual AI chat. No installation.</p></div><a href="light.html" target="_blank" rel="noopener">Check my sentence (Light) <span aria-hidden="true">↗</span></a></div>'}
   <section class="launch" aria-labelledby="launch-title">
-    <h2 id="launch-title">Use with my AI agent</h2>
+    <h2 id="launch-title">Use a coding agent</h2>
     <p>${published?'Start in an empty workspace in':'Open this preview folder in'} Codex, Claude Code or Gemini in Antigravity. Paste one line to get started.</p>
     <div class="snippet"><p id="starter">${esc(prompt)}</p>
     ${button('copy-start','Copy starter prompt')}</div>
@@ -77,9 +77,9 @@ function starter(full) {
 function start() {
   const d=current(), full=route==='investigate', demo=d===drafts.example;
   const heading=demo?'How cool is a tree-lined street?':full?'Investigate a question':'Challenge my interpretation';
-  const info=demo?'A fictional worked example. Edit the starting view if you like, then test it against three short excerpts.':full?'Set out competing explanations, decide what evidence would separate them and follow the most useful leads.':'What can you actually say on the strength of a paper? Check a sentence against the evidence and decide what you can defend.';
-  const quick=full?'':`<section class="try"><div><h2>Try it now</h2><p>A street, three excerpts and one assumption to test.</p><span class="tip">Offline · No account · Zero AI tokens</span></div>${button('example','Try a worked example','alt')}</section>`;
-  return title(demo?'Example · Urban ecology':full?'Full investigation':'One focused round',heading,info,demo?button('own','Use my own question','alt'):'')+
+  const info=demo?'Read three short excerpts, compare two possible readings and write your own conclusion. You can edit the starting view below.':full?'Set out competing explanations, decide what evidence would separate them and follow the most useful leads.':'What can you actually say on the strength of a paper? Check a sentence against the evidence and decide what you can defend.';
+  const quick=full?'':`<section class="try"><div><h2>Try it now</h2><p>A street, three excerpts and one assumption to test.</p><span class="tip">Offline · No account · Zero AI tokens</span></div>${button('example','Try a guided example','alt')}</section>`;
+  return title(demo?'Guided example · Urban ecology':full?'Full investigation':'One focused round',heading,info,demo?button('own','Use my own question','alt'):'')+
   `<div class="cols"><div class="sheet">${demo?'':starter(full)+quick+`<details class="optional" ${d.q||d.view||d.test||d.sources?'open':''}><summary>Prepare a written brief here instead</summary>`}
   <form data-form="brief">
   ${step(0,demo?['Brief','Read','Compare','Defend']:['Draft','Review & share'])}
@@ -121,9 +121,9 @@ function examplePage() {
   const d=drafts.example;
   if(!d.stage)return start();
   const labels=['Brief','Read','Compare','Defend'];
-  if(d.stage===1)return title('Worked example · Fictional','What do the papers show?','Read the excerpts before seeing either interpretation. Notice which observation each paper contributes.')+
+  if(d.stage===1)return title('Guided example · Fictional','What do the papers show?','Read the excerpts before seeing either interpretation. Notice which observation each paper contributes.')+
     `<div class="folio">${sources(excerpts)}<form class="sheet stack" data-form="advance">${step(1,labels)}<h2>Your initial view</h2><p class="pre">${esc(d.view)}</p>${field('weak','What is the weakest link?',{rows:4,tip:'Point to a detail in the evidence.'})}<div class="actions">${submit('Compare the readings')}${back()}</div></form></div>`;
-  if(d.stage===2)return title('Worked example · Prewritten readings','Where do the readings differ?','These are illustrative reviews of fictional evidence. Their agreement adds no new observations.')+
+  if(d.stage===2)return title('Guided example · Prewritten readings','Where do the readings differ?','These are illustrative reviews of fictional evidence. Their agreement adds no new observations.')+
     `${step(2,labels)}<div class="folio">
     <article class="panel stack"><p class="eyebrow">Question alone</p><h2>Independent investigator</h2><p class="pre">${esc(d.q)}</p>
     <p>“Temperature” could mean the road surface, the air or a pedestrian’s heat exposure. Shade could change one much more than the others. I would compare air and surface measurements on the same streets, at the same hour.</p>
@@ -133,6 +133,12 @@ function examplePage() {
     <form class="readout before" data-form="advance"><p class="small">Your original test</p><p class="pre before">${esc(d.test)}</p><details><summary>Reopen the excerpts</summary>${sources(excerpts)}</details>
     <div class="before">${field('contrast','Which observation separates the explanations? What still needs checking?')}</div>
     <div class="actions">${submit('Write my conclusion')}${back()}</div></form>`;
-  return title('Worked example · Fictional','What would you defend?','Give your own answer before reopening the readings. No model will score or rewrite it.')+
-    `<div class="cols"><form class="sheet" data-form="finish">${step(3,labels)}${field('answer','What can the planning brief say?',{rows:4,tip:'Name the evidence, the most credible rival and the main limit.'})}${field('change','Did your test change your confidence? Why?',{rows:3})}<div class="actions">${submit('Save my reasoning')}${back()}</div></form><aside class="readout stack"><p class="small">Where you started</p><p class="quote pre">${esc(d.view)}</p><p class="pre">${esc(d.test)}</p><hr><h3>Your weakest link</h3><p class="pre">${esc(d.weak)}</p>${button('own','Start my own challenge','alt')}</aside></div>`;
+  return title('Guided example · Fictional','What would you defend?','Give your own answer before reopening the readings. No model will score or rewrite it.')+
+    `<div class="cols"><form class="sheet" data-form="finish">${step(3,labels)}${field('answer','What can the planning brief say?',{rows:4,tip:'Name the evidence, the most credible rival and the main limit.'})}${field('change','Did your test change your confidence? Why?',{rows:3})}<div class="actions">${submit('Save my reasoning')}${back()}</div></form>
+    <aside class="readout stack"><p class="small">Where you started</p><p class="quote pre">${esc(d.view)}</p><p class="pre">${esc(d.test)}</p><hr><h3>Your weakest link</h3><p class="pre">${esc(d.weak)}</p>
+      <div class="next-steps">
+        <a class="btn alt" href="light.html" target="_blank" rel="noopener">Check my own sentence <span aria-hidden="true">↗</span></a>
+        ${button('own','Start my own challenge','quiet')}
+      </div>
+    </aside></div>`;
 }

@@ -69,8 +69,11 @@ async function test(browser, width, dashboard){
     assert.equal(await row.locator('.risk').getAttribute('href'),'https://michalie.github.io/agent-risk-atlas/#'+id);
     assert.equal(await row.locator('a').last().getAttribute('href'),dest);
   }
-  assert.equal(await control('Open Light','link').getAttribute('href'),'light.html');
-  await click('Try a worked example','link');
+  const lightLink=()=>control('Check my sentence (Light)','link');
+  assert.equal(await lightLink().getAttribute('href'),'light.html');
+  assert.match(await p.locator('#light-tip').innerText(),/your usual AI chat\. No installation\./);
+  assert.equal(await p.locator('#agent-title').innerText(),'Use a coding agent');
+  await click('Try a guided example','link');
   await heading('How cool is a tree-lined street?');
   assert.equal(new URL(p.url()).hash,'#example');
   await click('Research Intelligence Engine home','link');
@@ -85,6 +88,7 @@ async function test(browser, width, dashboard){
   const copied=await prompt.textContent();
   await click('Challenge my interpretation','link');
   await heading('Challenge my interpretation');
+  assert.equal(await lightLink().getAttribute('href'),'light.html');
   await check('challenge');
   assert.equal(await prompt.textContent(),copied);
   await click('Copy starter prompt');
@@ -126,7 +130,7 @@ async function test(browser, width, dashboard){
   await check('ready');
   await download('Save brief','Private notes');
   await click('← Edit');
-  await click('Try a worked example');
+  await click('Try a guided example');
   await click('Examine the evidence');
   await fill('weak','Measurement unit');
   await click('Compare the readings');
@@ -135,7 +139,16 @@ async function test(browser, width, dashboard){
   await click('Write my conclusion');
   await fill('answer','One independent street dataset.');
   await fill('change','Weaker now.');
+  await check('conclusion');
   await download('Save my reasoning','Weaker now.');
+  const [light]=await Promise.all([p.waitForEvent('popup'),click('Check my own sentence','link')]);
+  await light.getByRole('heading',{name:'What can you defend?'}).waitFor({timeout:5000});
+  assert.equal(light.url(),new URL('light.html',url).href);
+  assert.equal(await light.locator('[name=claim]').inputValue(),'');
+  assert.equal(await light.locator('[name=test]').inputValue(),'');
+  assert.equal(await light.evaluate(()=>window.opener===null),true);
+  await light.close();
+  assert.equal(await p.locator('[name=answer]').inputValue(),'One independent street dataset.');
   await click('Start my own challenge');
   await heading('Challenge my interpretation');
   assert.equal(await p.locator('[name=view]').inputValue(),'Private cue 91% <h1>injected</h1>');

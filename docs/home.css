@@ -1,4 +1,5 @@
-/* Homepage only. The standalone worksheet stays small and self-contained. */
+/* Companion pages only. The standalone worksheet stays small and self-contained. */
+.next-steps {display:grid;gap:6px}
 .opening {
   display:grid;
   grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
@@ -14,11 +15,13 @@
 .echo {font:400 clamp(21px,1.76vw,25px)/1.32 var(--serif);letter-spacing:-.02em;margin-top:24px}
 @media(min-width:1161px), (min-width:630px) and (max-width:940px){.echo span{display:block}}
 .purpose {font-size:17px;color:var(--muted);margin:14px 0 0;line-height:1.55}
-.first-steps {display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:26px 0 10px}
-.first-steps .btn {padding:12px 17px;gap:9px}
+.first-steps {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:560px;margin-top:24px}
+.first-steps .btn {padding:12px 14px;gap:9px;width:100%}
+.first-steps .tip {margin-top:9px;text-wrap:pretty}
+.wider {display:flex;align-items:baseline;gap:0 12px;flex-wrap:wrap;margin-top:9px}
+.wider .tip {margin:0}
 .first-steps a span,.deeper span {line-height:1;font-weight:400;font-size:1.15em}
 .deeper {font-weight:600;font-size:15px;text-decoration:none;padding:10px 0}
-.first-steps .deeper {margin-left:5px}
 .deeper:hover,.defences a:hover,.direct a:hover {text-decoration:underline}
 .reading-map {
   --mint:#99e1c4;
@@ -77,9 +80,8 @@
 @media(min-width:941px) and (max-width:1160px){
   .opening {gap:30px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
   .pitch .eyebrow {font-size:11px;margin-bottom:16px}
-  .first-steps {gap:8px}
-  .first-steps .btn,.first-steps .deeper {font-size:14px;padding-inline:9px;gap:6px}
-  .first-steps .deeper {margin:0;padding-inline:2px}
+  .first-steps {gap:14px}
+  .first-steps .btn {font-size:14px;padding-inline:7px;gap:6px}
   .pair h3 {font-size:20px}
 }
 @media(max-width:940px){
@@ -113,9 +115,8 @@
   .bridge {padding-top:36px}
   .bridge-title {margin-bottom:12px}
   .echo {font-size:21px}
-  .first-steps {margin-top:21px;gap:4px 10px}
-  .first-steps .deeper {margin-left:0}
-  .pitch .tip {font-size:13px;max-width:42ch}
+  .first-steps {margin-top:21px;gap:16px}
+  .pitch .tip {font-size:14px}
   .reading-map {padding:24px 17px;border-radius:13px}
   .reading-map h2,.verdict {font-size:25px}
   .pair>div {grid-template-rows:1.25em 2.7em 1fr}
@@ -127,9 +128,14 @@
   .pitch .eyebrow::before {width:15px;margin-right:7px}
   .pitch .purpose {font-size:16px}
 }
+@media(max-width:560px){
+  .first-steps {grid-template-columns:1fr}
+  .first-steps .tip {margin-top:6px}
+  .wider {display:block;margin-top:8px}
+  .wider .deeper {display:inline-block;padding-bottom:4px}
+}
 @media(max-width:420px){
   .pitch h1 {font-size:10vw}
-  .first-steps .btn {padding:10px 12px;font-size:14px;gap:5px}
   .pair h3 {font-size:18px}
   .pair p:last-child {font-size:13.5px}
   .pair .small {font-size:9.5px}
@@ -137,12 +143,11 @@
   .pitch .eyebrow::before {display:none}
 }
 @media(max-width:365px){
-  .first-steps .btn {padding-inline:7px;font-size:13px}
   .pitch .eyebrow {font-size:9.5px}
   .pair>div {grid-template-rows:auto 2.6em 1fr}
 }
 @media print{
   .reading-map,.pair p,.pair .small,.qualification {background:transparent;color:var(--ink)!important}
-  .direct:not([hidden]),.first-steps {display:none}
+  .direct:not([hidden]),.first-steps,.wider,.next-steps {display:none}
   .defences li,.reading-map {break-inside:avoid}
 }

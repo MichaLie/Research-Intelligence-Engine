@@ -29,7 +29,7 @@ function guide() {
     <h2>Start with your own words</h2><p><a href="#challenge">Challenge</a> tests one interpretation in one focused round, with more if needed. <a href="#investigate">Investigate</a> expands a research question over two to five rounds. <a href="#practice">Practise</a> runs entirely here. Try the second fictional case on a different day.</p>
     <h2>Start with one line</h2><p>For this local preview, open the folder containing <code>START.md</code> in a coding agent. Paste the starter prompt or a prepared brief. The agent can handle setup with file access, Python 3.9+ and internet access for paper checks. It may ask for permission. The engine has no separate account, model download or Python packages.</p>
     <h2>One paper on a smaller budget</h2>
-    <p><a href="light.html" target="_blank" rel="noopener">Open Light ↗</a> in a browser. Supply up to four excerpts or explicitly ask it to find a suitable public article by DOI. Write your own assessment first. Copy the first message into a fresh chat and the second into the same chat. You can save the review locally. For a class, you can share the <a href="RIE-Light.html" download>single HTML file</a>. It works offline with pasted passages.</p>
+    <p><a href="light.html" target="_blank" rel="noopener">Check my sentence (Light) <span aria-hidden="true">↗</span></a> opens a worksheet in your browser. Paste up to four excerpts from one paper or use a DOI to look for an open copy and choose passages. Write your own assessment first. Copy the first message into a new chat and the second into the same chat. You can save the review locally. For a class, you can share the <a href="RIE-Light.html" download>single HTML file</a>. It works offline with pasted passages.</p>
     <p>In a four-client test on the same passages, a two-message check used 47–50% fewer processed tokens than the older four-message chat exchange. The two messages themselves were longer. Both routes use the same reader throughout. Use Challenge for a separate context and wider evidence checks.</p>
     <table><thead><tr><th scope="col">Client · model</th><th scope="col">Four messages</th><th scope="col">Light</th></tr></thead>
     <tbody><tr><th scope="row">Codex · Sol 6.2</th><td>64,351</td><td>33,099</td></tr>
@@ -105,7 +105,7 @@ function save(){
       `\n\n## ${c.defend}\n\n${d.answer}\n\nDiscussion\n\n${c.debrief}`;
   } else {
     file=d===drafts.example?'fictional-streets':route;
-    text=d===drafts.example?'# Worked example · Fictional material\n\n'+brief(d):kickoff(d);
+    text=d===drafts.example?'# Guided example · Fictional material\n\n'+brief(d):kickoff(d);
     if(d===drafts.example)for(const [k,n] of [['weak','My first critique'],['contrast','Decisive observation and gaps'],['answer','My conclusion'],['change','Confidence and reasons']])if(d[k])text+='\n\n## '+n+'\n\n'+d[k];
   }
   const url=URL.createObjectURL(new Blob([text+'\n'],{type:'text/markdown;charset=utf-8'}));

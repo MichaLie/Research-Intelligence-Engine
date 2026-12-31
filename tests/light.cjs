@@ -75,7 +75,12 @@ async function instance(browser,file,width=1200){
   p.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url())});
   await ctx.route(/^https?:/,r=>r.abort());
   await p.goto(url(file));await p.locator('h1').waitFor();
-  assert.match(await p.locator('label').filter({has:p.locator('[name=claim]')}).innerText(),/Never ask for the claim in chat\./);
+  const hint=await p.locator('label').filter({has:p.locator('[name=claim]')}).innerText();
+  assert.match(hint,/Write your sentence here first\./);
+  assert.match(hint,/first message.*evidence without.*second.*sentence and notes/i);
+  assert.doesNotMatch(await p.locator('main').innerText(),/Never ask for the claim|If an agent opened Light/i);
+  assert.match(await p.locator('.intro').innerText(),/up to four short excerpts.*your usual AI chat/);
+  assert(await p.getByText('What finding would change your mind?',{exact:true}).isVisible());
   await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t}},configurable:true}));
   const click=name=>p.getByRole('button',{name,exact:true}).click();
   const field=k=>p.locator('[name="'+k+'"]');
@@ -101,11 +106,11 @@ async function instance(browser,file,width=1200){
 async function manual(browser,file,width){
   const {p,network,click,field,fill,fitting,download,reopen,accept,done}=await instance(browser,file,width);
   await fitting();
-  await click('Read the evidence');
+  await click('Add excerpts');
   assert.equal(await p.locator('#packet').count(),0);
   await fill('claim','   ');await p.getByRole('radio').first().check();await fill('test',test);
-  await click('Read the evidence');assert(await field('claim').isVisible());
-  await fill('claim',claim);await click('Read the evidence');
+  await click('Add excerpts');assert(await field('claim').isVisible());
+  await fill('claim',claim);await click('Add excerpts');
   await fill('source',original);await fill('at0','Methods');await fill('text0',passage);
   assert.equal(await p.locator('main em').count(),0);
   await click('+ Add excerpt');await fill('at1','Results');await fill('text1',injected);
@@ -175,10 +180,10 @@ async function manual(browser,file,width){
 }
 async function sample(browser,file){
   const {p,network,click,field,fill,download,accept,done}=await instance(browser,file,390);
-  await p.getByText('Using OpenCode or e-infra GLM?',{exact:true}).click();
+  await p.getByText('Optional setup for OpenCode or e-infra GLM',{exact:true}).click();
   const config=await download('Save OpenCode profile','opencode.json');
   assert.deepEqual(JSON.parse(config),Light.reader);
-  await click('Try a sample');await click('Read the evidence');
+  await click('Try a sample');await click('Read the sample excerpts');
   assert.equal(await p.locator('.excerpt').count(),3);assert.equal(await field('text0').getAttribute('readonly'),'');
   assert.equal(await p.locator('.lookup').count(),0);
   await fill('judgement','Count the racks.');await click('Prepare message 1');
@@ -226,7 +231,7 @@ async function sources(browser,file){
       return new Response(xml);
     };
   },{xml,meta:meta()});
-  await fill('claim',claim);await p.getByRole('radio').nth(1).check();await fill('test',test);await click('Read the evidence');
+  await fill('claim',claim);await p.getByRole('radio').nth(1).check();await fill('test',test);await click('Add excerpts');
   await p.locator('.lookup summary').click();await fill('doi','not a DOI');await click('Find open text');
   await p.locator('#fetch-state.warning').waitFor();assert.equal(await p.evaluate(()=>window.calls.length),0);
   await fill('doi',doi);await field('doi').press('Enter');

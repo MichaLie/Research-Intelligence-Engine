@@ -39,14 +39,19 @@
           <p class="echo">If you tell an AI what you think, it may echo you. <span>If you ask it first, its answer may shape your own.</span></p>
           <p class="purpose">The Engine helps students and researchers test claims against scientific papers. You record your own interpretation, compare explanations and decide what the evidence supports.</p>
           <div class="first-steps">
-            <a class="btn" href="#example">Try a worked example <span aria-hidden="true">→</span></a>
-            <a class="btn alt" href="light.html" target="_blank" rel="noopener">Open Light <span aria-hidden="true">↗</span></a>
-            <a class="deeper" href="#investigate">Start an investigation <span aria-hidden="true">→</span></a>
+            <div>
+              <a class="btn" href="#example" aria-describedby="guided-tip">Try a guided example <span aria-hidden="true">→</span></a>
+              <p class="tip" id="guided-tip">Test a claim against three short excerpts. Work offline without AI.</p>
+            </div>
+            <div>
+              <a class="btn alt" href="light.html" target="_blank" rel="noopener" aria-describedby="light-tip">Check my sentence (Light) <span aria-hidden="true">↗</span></a>
+              <p class="tip" id="light-tip">One paper. Two messages in your usual AI chat. No installation.</p>
+            </div>
           </div>
-          <p class="tip">The example runs offline without AI. Light helps you check one claim in two chat messages.</p>
+          <div class="wider"><a class="deeper" href="#investigate" aria-describedby="investigate-tip">Start an investigation <span aria-hidden="true">→</span></a><span class="tip" id="investigate-tip">Bring a question and a coding agent.</span></div>
         </div>
         <figure class="reading-map" aria-labelledby="map-title">
-          <figcaption class="small">Inside a saved review</figcaption>
+          <figcaption class="small">Saved review with a coding agent</figcaption>
           <h2 id="map-title">Your research question</h2>
           <svg class="fork" viewBox="0 0 400 56" fill="none" aria-hidden="true">
             <path d="M200 6 C200 36 96 14 96 50"/>
@@ -71,12 +76,12 @@
             <circle cx="200" cy="6" r="5"/><circle cx="96" cy="50" r="4"/><circle cx="304" cy="50" r="4"/>
           </svg>
           <p class="verdict">You decide what to defend.</p>
-          <p class="qualification">A separate investigator needs a fresh context. The saved review records whether one was available.</p>
+          <p class="qualification">The review records whether the investigator had a separate session without your answer.</p>
         </figure>
       </section>
 
       <section class="direct" hidden aria-labelledby="agent-title">
-        <div><h2 id="agent-title">Use my AI agent</h2><a href="#challenge">Challenge my interpretation <span aria-hidden="true">→</span></a></div>
+        <div><h2 id="agent-title">Use a coding agent</h2><a href="#challenge">Challenge my interpretation <span aria-hidden="true">→</span></a></div>
         <p id="starter"></p>
         <button type="button" class="alt" data-action="copy-start">Copy starter prompt</button>
       </section>

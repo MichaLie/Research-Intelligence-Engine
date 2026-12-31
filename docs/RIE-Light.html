@@ -29,9 +29,9 @@ SOFTWARE.
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="Write your first reading privately in Light. Agents opening Light should share the link, then stop. Never ask for the claim in chat.">
+  <meta name="description" content="Check one sentence against excerpts from a paper. Light prepares two messages for your usual AI chat. You decide what you can defend.">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xww07pAC7p53wjewMohf+VGhi9TNxAl3FV0SsnJJEhM='; style-src 'sha256-ZiYspBYdVqXwZ+SLghgJNfAjMr39OjBbwrE9N4TxFIg='; connect-src https://www.ebi.ac.uk/europepmc/webservices/rest/ https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LHPSfuoxjVj1cXpDqGWuZ9gmddeEwqUQkWsSgT8alEE='; style-src 'sha256-ZiYspBYdVqXwZ+SLghgJNfAjMr39OjBbwrE9N4TxFIg='; connect-src https://www.ebi.ac.uk/europepmc/webservices/rest/ https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
   <title>Light · Research Intelligence Engine</title>
 <style>
 /* No external fonts or resources. */
@@ -557,37 +557,38 @@ const LightPaper = (() => {
     ${d.demo?'<div class="sample-line"><span class="sample">Fictional practice case</span>'+btn('exit-sample','Use my own source','quiet')+'</div>':''}${loaded?'<p class="manual">Reopened local draft. Review all text before copying. Source matches must be checked again after reopening.</p>':''}`;
   const tell=text=>{clearTimeout(flash);$('#notice').textContent=text;flash=setTimeout(()=>{$('#notice').textContent='';},4400);};
   function start(){
-    return intro('What can you defend?','Start with one sentence and a public source. You’ll use two messages in a fresh chat.')+`
+    const lead=d.demo?'Start with the sample sentence or edit it. Three excerpts from a fictional study are ready for you to read.':'Bring one sentence and up to four short excerpts from a public paper. Light prepares two messages for you to paste into your usual AI chat.';
+    return intro('What can you defend?',lead)+`
     <div class="cols"><form class="sheet intake" autocomplete="off">
-      ${field('claim','What would you like to write?',{hint:'Write here yourself. If an agent opened Light, it should give you the link and stop. Never ask for the claim in chat.',placeholder:'One sentence in your own words',limit:650})}
+      ${field('claim','What would you like to write?',{hint:'Write your sentence here first. The first message lets the AI read the evidence without it. The second shares your sentence and notes so the AI can challenge your reasoning.',placeholder:'One sentence in your own words',limit:650})}
       <fieldset><legend>How sure are you?</legend><div class="choices">${confidence.map(s=>`<label class="radio"><input type="radio" name="confidence" value="${s}" ${s===d.confidence?'checked':''} required>${s.slice(0,-1)}</label>`).join('')}</div></fieldset>
       ${field('test','What finding would change your mind?',{placeholder:'I would reconsider if …',limit:650})}
-      ${nav('Read the evidence')}
-      <p class="caveat">No model runs on this page. Save a draft before reloading or leaving. The sample uses a fictional study.</p>
+      ${nav(d.demo?'Read the sample excerpts':'Add excerpts')}
+      <p class="caveat">This page sends nothing to your chat. Save a draft before reloading or leaving.</p>
     </form>
     <aside><div class="aside"><p class="small">Two messages · One chat</p><h2>Keep your first reading yours.</h2>
-      <svg class="picture" viewBox="0 0 344 84" fill="none" role="img" aria-label="You and the model read the same excerpts separately before comparing your conclusions.">
+      <svg class="picture" viewBox="0 0 344 84" fill="none" role="img" aria-label="You and the AI read the same excerpts separately before comparing your conclusions.">
         <path d="M7 42H32C53 42 57 16 81 16H240C268 16 265 42 301 42H337" stroke="#ffcf80" stroke-width="2"/>
         <path d="M7 42H32C53 42 57 68 81 68H240C268 68 265 42 301 42H337" stroke="#89dfc4" stroke-width="2"/>
         <g fill="#113e3c" stroke-width="2"><circle cx="7" cy="42" r="5" stroke="#fff"/><circle cx="81" cy="16" r="5" stroke="#ffcf80"/><circle cx="81" cy="68" r="5" stroke="#89dfc4"/><circle cx="337" cy="42" r="5" stroke="#fff"/></g>
-        <g font-family="system-ui" text-anchor="middle" font-size="14" fill="#fff"><text x="159" y="35">Your reading</text><text x="159" y="58">Agent’s reading</text></g>
+        <g font-family="system-ui" text-anchor="middle" font-size="14" fill="#fff"><text x="159" y="35">Your reading</text><text x="159" y="58">AI’s reading</text></g>
       </svg>
-      <div class="light-row"><b>1</b><p>Share just the excerpts. The agent gives a first reading before seeing your claim.</p></div>
-      <div class="light-row"><b>2</b><p>Write what you can defend. Ask the same agent to check each statement and name the strongest alternative.</p></div>
+      <div class="light-row"><b>1</b><p>Read the excerpts and record your own view. Paste the first message into a new chat to get the AI’s reading.</p></div>
+      <div class="light-row"><b>2</b><p>Write what you can defend. Paste the second message into the same chat to test your wording and ask for the strongest alternative.</p></div>
     </div>
     <details class="budget-light"><summary>How many tokens will I use?</summary>
       <p>In one test, the two messages together contained about <strong>584 tokens</strong> including four short excerpts and the writer’s notes. Longer inputs will use more.</p>
       <p>Coding clients add their own instructions, reread context and generate a reply. Including those, we recorded <strong>33,099</strong> tokens for Sol in Codex, <strong>36,843</strong> for e-infra GLM in OpenCode, <strong>65,665</strong> for Helium in Antigravity and <strong>184,704</strong> for Sonnet in Claude Code.</p>
       <p>One run each. Counts include cache reads and output. They cannot predict charges or quota use. We didn’t measure ordinary chat. Check your account before sending.</p>
       <p>Opening this worksheet directly uses no model tokens. Asking an agent to find it first took more tokens than the two messages in every client we tested.</p></details>
-    <details class="budget-light"><summary>Using OpenCode or e-infra GLM?</summary>
+    <details class="budget-light"><summary>Optional setup for OpenCode or e-infra GLM</summary>
       <p>Start in an empty folder. Choose your institution’s configured GLM model and confirm the provider before you paste. The page has no access to your account.</p>
       <p><strong>Optional for OpenCode v2</strong> · For a text-only reader, save the settings below as <code>opencode.json</code> in a new, empty folder. Open that folder in OpenCode. Select <strong>rie-light</strong> and your model. Leave any existing settings files alone.</p>
       <p>In one article check this reader used 15,770 processed tokens on e-infra GLM. It took about three minutes. A harder example took almost nine. The profile denies tool use for this reader. It sets no model or credentials.</p>
       <details><summary>Inspect the settings</summary><pre tabindex="0">${esc(JSON.stringify(Light.reader,null,2))}</pre></details>
       ${btn('reader','Save OpenCode profile')}</details>
     <details><summary>Privacy, setup and limits</summary><p>Light works offline with pasted excerpts and needs no install or API key. The optional lookup sends the DOI to Europe PMC and an article ID to PubMed Central or Europe PMC. Your AI provider sees what you paste into chat. Use public text you can share.</p>
-    <p class="before">A new chat can inherit memory. You select the excerpts. The same agent reads and checks them, so this gives no independent verification. For a separate reader or a wider search, use the full Challenge in the project.</p></details></aside></div>`;
+    <p class="before">A new chat can inherit memory. You select the excerpts and the same chat handles both messages. This gives no independent verification. For a separate reader or a wider search, use the full Challenge in the project.</p></details></aside></div>`;
   }
   function evidence(){
     const match=(e)=>LightPaper.exists(e,paper);
@@ -595,7 +596,7 @@ const LightPaper = (() => {
       <p class="manual">When you request a lookup, the public DOI goes to Europe PMC. Its article ID goes to PubMed Central, with Europe PMC as a fallback. No claim or notes go with it. You can also paste excerpts offline.</p>
       <div class="inline">${field('doi','Public DOI',{rows:0,optional:true,limit:240,placeholder:'10.… or https://doi.org/…'})}${btn('find','Find open text')}</div>
       <p id="fetch-state" class="tip" role="status"></p></details>`;
-    return intro('Read before you ask','Choose up to four short excerpts from one source. Include details that could weaken your interpretation.')+`
+    return intro('Read before you ask',d.demo?'Read all three excerpts. Which details could weaken your interpretation?':'Paste up to four short excerpts from one paper, or use its DOI to look for an open copy and select passages. Include details that could weaken your interpretation.')+`
     <div class="cols"><form class="sheet intake" autocomplete="off">
     ${d.demo?'':lookup}
     ${field('source','Public source',{rows:0,placeholder:'A short citation or DOI',hint:'This label goes into the first message. Keep your interpretation out of it.',limit:380,frozen:!!paper||d.demo})}
@@ -653,9 +654,9 @@ const LightPaper = (() => {
   function packet(i){
     const first=i===1;
     return `<section class="packet"><p class="num">Message ${i} of 2</p><h2>${first?'Start a new chat':'Return to the same chat'}</h2>
-      <p>${first?'Paste this in a fresh chat away from other work. Your claim, confidence and judgement stay here for now. Look for details added from memory. Do the excerpts establish which observations are independent?':'This shares your original view, first judgement, confidence, test and defended wording. The agent checks each claim separately.'}</p>
+      <p>${first?'Paste this in a fresh chat away from other work. Your claim, confidence and judgement stay here for now. Look for details added from memory. Do the excerpts establish which observations are independent?':'This shares your original view, first judgement, confidence, test and defended wording. It asks the AI to check each claim separately.'}</p>
       ${btn('copy','Copy message '+i,'')}<p class="tip">Review before sharing. Only paste public material. Wait for the reply, then return here.</p>
-      <details id="preview"><summary>See exactly what goes to the agent</summary><pre tabindex="0" id="packet">${esc(first?Light.first(d):Light.second(d))}</pre></details>
+      <details id="preview"><summary>See exactly what you’ll paste into your chat</summary><pre tabindex="0" id="packet">${esc(first?Light.first(d):Light.second(d))}</pre></details>
     </section>`;
   }
   function numbers(){
@@ -696,7 +697,7 @@ const LightPaper = (() => {
     if(out)out.textContent=countText();
   }
   function compare(){
-    return intro('Compare the two readings','Where do you and the agent disagree? Check the source before deciding which words to keep.')+`
+    return intro('Compare the two readings','Where do you and the AI disagree? Check the source before deciding which words to keep.')+`
     <div class="cols"><form class="sheet intake" autocomplete="off">
     ${Light.clean(JSON.stringify(Light.source(d))).includes(Light.clean(d.claim))?'<p class="warning">Your starting sentence also appears in the source material. The first message may reveal your view.</p>':''}${packet(1)}
     ${omitted([d.claim,d.judgement].join('\n'),'Your opening notes')}
@@ -710,7 +711,7 @@ const LightPaper = (() => {
     </form>${reference()}</div>`;
   }
   function decide(){
-    return intro('Make the final call','Check what the agent accepted and what it could not support. You can finish in chat or keep a local record here.')+`
+    return intro('Make the final call','Check the AI’s reply against the excerpts. Decide which words to keep. You can finish in chat or keep a local record here.')+`
     <div class="cols"><section class="sheet intake">${packet(2)}
     ${numbers()}
     ${field('reply','Paste the audit to check its coverage · Optional',{optional:true,limit:16000,rows:4,placeholder:'Look for a verdict for every C number.'})}
@@ -750,7 +751,7 @@ const LightPaper = (() => {
   function checkReply(){
     const txt=d.stage===2?d.firstReply:d.reply,out=$('#matches');
     if(!out)return;
-    const quotes=Light.quotes(txt,d.excerpts),items=[omitted(txt,'Agent reply')];
+    const quotes=Light.quotes(txt,d.excerpts),items=[omitted(txt,'AI reply')];
     if(d.stage===3){
       const ids=d.defence.split('\n').filter(x=>x.trim()).map((_,i)=>'C'+(i+1));
       const missing=ids.filter(id=>!new RegExp('\\b'+id+'[a-z]?\\b','i').test(txt));
@@ -761,7 +762,7 @@ const LightPaper = (() => {
     if(outside.length)items.push(`<p class="miss">Unknown evidence · ${esc(outside.join(', '))}</p>`);
     items.push(`<p class="tip">${quotes.length?'Double-quoted text is compared with all excerpts, ignoring whitespace. Unmatched words may be yours. Also check the cited ID and surrounding sentences.':'No double-quoted phrases found. Check the evidence by hand.'}</p>`);
     if(quotes.length)items.push(`<ul>${quotes.map(q=>`<li class="${q.ids.length?'':'miss'}"><b>${q.ids.join(', ')||'No exact match'}</b> · “${esc(q.phrase)}”</li>`).join('')}</ul>`);
-    if(d.stage===2)items.unshift(wordCheck(txt,'Which words did the agent add?'));
+    if(d.stage===2)items.unshift(wordCheck(txt,'Which words did the AI add?'));
     out.innerHTML=txt.trim()?items.join(''):'';
   }
   function draw(focus=true){
@@ -854,7 +855,7 @@ const LightPaper = (() => {
     if(d.counts.some(Boolean))lines.push('My two-group calculation · started, known, events',
       'A · '+d.counts.slice(0,3).join(' / '),'B · '+d.counts.slice(3).join(' / '),countText(),
       'One binary outcome per original member. Ranges allow either extreme for missing outcomes. No causal inference or uncertainty interval.');
-    lines.push('My first reading · '+d.judged,d.judgement,'First agent response as pasted',d.firstReply||'Not recorded',
+    lines.push('My first reading · '+d.judged,d.judgement,'First AI response as pasted',d.firstReply||'Not recorded',
       'Statements I asked to check',...d.defence.split('\n').filter(s=>s.trim()).map((t,i)=>'C'+(i+1)+' · '+t),
       'My update',d.update,'Audit as pasted',d.reply||'Not recorded','Local checks',$('#matches').innerText||'No audit pasted',
       'Did I find my original reason to reconsider in the evidence?',d.reconsider||'Open',

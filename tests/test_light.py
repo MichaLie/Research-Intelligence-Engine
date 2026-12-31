@@ -39,6 +39,18 @@ class Portable(unittest.TestCase):
             self.assertIn('docs/light.html', body)
         self.assertIn('href="light.html"', (ROOT / 'docs/index.html').read_text(encoding='utf-8'))
 
+    def test_student_entry_and_agent_instructions(self):
+        readme = (ROOT / 'README.md').read_text(encoding='utf-8')
+        base = 'https://michalie.github.io/Research-Intelligence-Engine/'
+        for label, page in [('Try a guided example', '#example'),
+                            ('Check my sentence (Light)', 'light.html'),
+                            ('Start an investigation', '#investigate')]:
+            self.assertIn(f'[{label}]({base}{page})', readme)
+        agent_rule = 'Never ask for the claim in chat.'
+        self.assertIn(agent_rule, (ROOT / 'AGENTS.md').read_text(encoding='utf-8'))
+        self.assertIn(agent_rule, readme.split('## For agents')[1])
+        self.assertNotIn(agent_rule, self.html)
+
 
 if __name__ == '__main__':
     unittest.main()
