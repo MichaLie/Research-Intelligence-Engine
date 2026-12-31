@@ -21,7 +21,7 @@
   function start(){
     return intro('What can you defend?','Start with one sentence and a public source. You’ll use two messages in a fresh chat.')+`
     <div class="cols"><form class="sheet intake" autocomplete="off">
-      ${field('claim','What would you like to write?',{placeholder:'One sentence in your own words',limit:650})}
+      ${field('claim','What would you like to write?',{hint:'Write here yourself. If an agent opened Light, it should give you the link and stop. Never ask for the claim in chat.',placeholder:'One sentence in your own words',limit:650})}
       <fieldset><legend>How sure are you?</legend><div class="choices">${confidence.map(s=>`<label class="radio"><input type="radio" name="confidence" value="${s}" ${s===d.confidence?'checked':''} required>${s.slice(0,-1)}</label>`).join('')}</div></fieldset>
       ${field('test','What finding would change your mind?',{placeholder:'I would reconsider if …',limit:650})}
       ${nav('Read the evidence')}

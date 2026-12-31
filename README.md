@@ -4,7 +4,7 @@
 
 **[Open Light](docs/light.html)** · Check a sentence in two messages. Bring one public paper and your own judgement. With the [single HTML file](docs/RIE-Light.html) you need a browser and a chat. Open the downloaded file locally. No clone, Python, API key or installation. [How to use it and what we measured](LIGHT.md)
 
-**For agents asked for Light** · Give the user a direct link to `docs/light.html` in this checkout, or offer the single file `docs/RIE-Light.html` from the supplied revision. For a web server hosting the repository files, link directly to `docs/RIE-Light.html` under its supplied base URL. Stop there. Keep their interpretation out of the first chat. No full setup or launch command.
+**For agents asked for Light** · Give the user a direct link to `docs/light.html` in this checkout, or offer the single file `docs/RIE-Light.html` from the supplied revision. For a web server hosting the repository files, link directly to `docs/RIE-Light.html` under its supplied base URL. **Reply with the link and stop. Never ask for the claim in chat.** The writer fills in the page privately. No browser walkthrough, full setup or launch command.
 
 **For a saved review**, give a coding agent the repository link and say **“I’d like to challenge my interpretation of a paper. Let’s get started.”** Bring one sentence and a public source. Your agent can fetch the engine, check Python and save a dashboard.
 

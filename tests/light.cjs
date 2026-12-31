@@ -75,6 +75,7 @@ async function instance(browser,file,width=1200){
   p.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url())});
   await ctx.route(/^https?:/,r=>r.abort());
   await p.goto(url(file));await p.locator('h1').waitFor();
+  assert.match(await p.locator('label').filter({has:p.locator('[name=claim]')}).innerText(),/Never ask for the claim in chat\./);
   await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t}},configurable:true}));
   const click=name=>p.getByRole('button',{name,exact:true}).click();
   const field=k=>p.locator('[name="'+k+'"]');
