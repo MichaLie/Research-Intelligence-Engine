@@ -105,9 +105,17 @@ summary{line-height:1.5}
   .light-step span{font-size:12px;padding:0 0 8px;text-align:center;white-space:normal}
   .light-step b{display:block;margin:0 0 3px}
   .bar .actions{gap:6px}.bar .actions button{min-height:36px;font-size:14px;padding:7px 10px}
-  .intro{font-size:16px}.intake .inline{display:block}.inline button{margin-top:10px}
+  .intro{font-size:16px}
   .intake .choices label{flex:1 1 125px}
   .packet{padding:16px}.packet h2{font-size:24px}.packet button{width:100%}
   .intake textarea{font-size:16px}.intake .quiet{padding-inline:6px}
   .slip{padding:12px}
+}
+@media(max-width:600px){
+  .intake .inline{display:block}
+  .inline button{margin-top:10px}
+}
+@media(max-width:365px){
+  .lookup input[type=text]{padding-inline:8px}
+  .lookup input::placeholder{font-size:14px}
 }

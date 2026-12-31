@@ -47,7 +47,11 @@ async function test(browser, width, dashboard){
   await p.goto(url);
   const control=(name,role='button')=>p.getByRole(role,{name,exact:true});
   const click=async (name,role)=>control(name,role).click();
-  const fill=async (key,text)=>p.locator('[name="'+key+'"]').fill(text);
+  const fill=async (key,text)=>{
+    const field=p.locator('[name="'+key+'"]');
+    assert.match(await field.getAttribute('placeholder'),/^e\.g\. \S/,key);
+    await field.fill(text);
+  };
   const heading=async name=>p.getByRole('heading',{name,level:1}).waitFor();
   async function check(name, fullPage=true){
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1),false,name+' overflows at '+width);
@@ -76,6 +80,7 @@ async function test(browser, width, dashboard){
   await click('Try a guided example','link');
   await heading('How cool is a tree-lined street?');
   assert.equal(new URL(p.url()).hash,'#example');
+  for(const name of ['view','test'])assert.match(await p.locator('[name="'+name+'"]').getAttribute('placeholder'),/^e\.g\. \S/);
   await click('Research Intelligence Engine home','link');
   await heading('Your judgement first. Then the agents.');
   const prompt = p.locator('#starter');
@@ -106,6 +111,7 @@ async function test(browser, width, dashboard){
   await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t}},configurable:true}));
   await p.locator('details.optional summary').click();
   await check('brief');
+  assert.equal(await p.locator('form [name=q]').inputValue(),'');
   await click('Review the two inputs');
   assert.equal(await p.locator('input:invalid').count(),1);
   await fill('q','I think the answer is no');
@@ -123,6 +129,7 @@ async function test(browser, width, dashboard){
   assert((await p.locator('#whole').textContent()).includes('Private cue'));
   const blind=await p.locator('#only').textContent();
   assert(blind.endsWith(question));
+  assert(!blind.includes('Do breaks affect recall?'));
   assert((await p.locator('#whole').textContent()).includes('Also search beyond'));
   assert(!blind.includes('Also search beyond'));
   assert(!/Private|91%|More data/.test(blind));

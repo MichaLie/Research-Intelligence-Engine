@@ -8,8 +8,9 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const atlas = (id,name) => `<a href="https://michalie.github.io/agent-risk-atlas/#${id}" target="_blank" rel="noopener noreferrer">${id} · ${esc(name)} ↗</a>`;
 const button = (action,text,cls='') => `<button type="button" class="${cls}" data-action="${action}">${text}</button>`;
 const field = (name,label,opts={}) => {
-  const {tip='', required=true, rows=2, fixed=false, hint='', value=current()[name] || ''}=opts;
-  const attrs=`name="${name}" ${required?'required':''} ${fixed?'readonly':''} placeholder="${esc(hint)}"`;
+  const {tip='', required=true, rows=2, fixed=false, example, value=current()[name] || ''}=opts;
+  const cue=fixed?'readonly':`placeholder="e.g. ${esc(example)}"`;
+  const attrs=`name="${name}" ${required?'required':''} ${cue}`;
   return `<label class="field">${label}${tip?`<span class="tip">${tip}</span>`:''}${rows===1?`<input type="text" ${attrs} maxlength="700" value="${esc(value)}">`:`<textarea rows="${rows}" ${attrs}>${esc(value)}</textarea>`}</label>`;
 };
 const submit = text => `<button type="submit">${text} <span aria-hidden="true">→</span></button>`;
@@ -83,12 +84,12 @@ function start() {
   `<div class="cols"><div class="sheet">${demo?'':starter(full)+quick+`<details class="optional" ${d.q||d.view||d.test||d.sources?'open':''}><summary>Prepare a written brief here instead</summary>`}
   <form data-form="brief">
   ${step(0,demo?['Brief','Read','Compare','Defend']:['Draft','Review & share'])}
-  ${field('q','Your question',{rows:demo?3:1,fixed:demo,tip:'Keep the population and outcome. Leave out your expected result.',hint:'What is the relationship between …?'})}
-  ${field('view',full?'What do you expect, and how confident are you?':'Your interpretation and confidence',{hint:full?'I expect … because …':'One claim, then a separate sentence on confidence.'})}
-  ${field('test',full?'Your hypotheses and a finding that could rule out each':'What would change your mind?',{rows:full?3:2,hint:full?'Give two or three explanations and a test for each.':'An observation that would make me reconsider is …'})}
-  ${field('sources','Papers or observations',{tip:'Include what you think each paper shows and a DOI or PMID if available. Write “none” if starting fresh.',fixed:demo})}
+  ${field('q','Your question',{rows:demo?3:1,fixed:demo,tip:'Keep the population and outcome. Leave out your expected result.',example:'Do breaks affect recall?'})}
+  ${field('view',full?'What do you expect, and how confident are you?':'Your interpretation and confidence',{example:demo?'I think … My confidence depends on …':full?'I expect a small benefit. I’m unsure.':'The break group scored higher. I’m fairly sure.'})}
+  ${field('test',full?'Your hypotheses and a finding that could rule out each':'What would change your mind?',{rows:full?4:2,tip:full?'Give two or three explanations and a test for each.':'',example:demo?'I’d reconsider if the studies measured …':full?'Rest helped? A tie would count against it.\nMore study time helped? Check for equal study times.':'Both groups recalled the same number of words.'})}
+  ${field('sources','Papers or observations',{tip:'Include what you think each paper shows and a DOI or PMID if available. Write “none” if starting fresh.',example:'Recall study, Table 1. I see a two-word gap.',fixed:demo})}
   ${!demo&&!full?`<div class="scope"><label><input type="checkbox" name="wider" ${d.wider?'checked':''}> Also search beyond these papers</label><p class="tip">Start with up to three named papers. A claim about the field needs a wider search.</p></div>`:''}
-  ${full?field('purpose','What decision depends on the answer?',{rows:1})+field('methods','Methods, standards or versions to check',{rows:1,hint:'Write “none” if not applicable.'}):''}
+  ${full?field('purpose','What decision depends on the answer?',{rows:1,example:'When to take breaks'})+field('methods','Methods, standards or versions to check',{rows:1,tip:'Write “none” if not applicable.',example:'A timed recall test'}):''}
   <div class="actions">${submit(demo?'Examine the evidence':'Review the two inputs')}${button('save','Save draft','quiet')}</div>
   <p class="tip before">${demo?'All results in this example are invented.':'This prepares a brief. Literature searches run in your coding agent.'}</p>
   </form>${demo?'':'</details>'}</div>${roadmap(full)}</div>`;
@@ -122,7 +123,7 @@ function examplePage() {
   if(!d.stage)return start();
   const labels=['Brief','Read','Compare','Defend'];
   if(d.stage===1)return title('Guided example · Fictional','What do the papers show?','Read the excerpts before seeing either interpretation. Notice which observation each paper contributes.')+
-    `<div class="folio">${sources(excerpts)}<form class="sheet stack" data-form="advance">${step(1,labels)}<h2>Your initial view</h2><p class="pre">${esc(d.view)}</p>${field('weak','What is the weakest link?',{rows:4,tip:'Point to a detail in the evidence.'})}<div class="actions">${submit('Compare the readings')}${back()}</div></form></div>`;
+    `<div class="folio">${sources(excerpts)}<form class="sheet stack" data-form="advance">${step(1,labels)}<h2>Your initial view</h2><p class="pre">${esc(d.view)}</p>${field('weak','What is the weakest link?',{rows:4,tip:'Point to a detail in the evidence.',example:'My reading assumes … The words “…” make me question that.'})}<div class="actions">${submit('Compare the readings')}${back()}</div></form></div>`;
   if(d.stage===2)return title('Guided example · Prewritten readings','Where do the readings differ?','These are illustrative reviews of fictional evidence. Their agreement adds no new observations.')+
     `${step(2,labels)}<div class="folio">
     <article class="panel stack"><p class="eyebrow">Question alone</p><h2>Independent investigator</h2><p class="pre">${esc(d.q)}</p>
@@ -131,10 +132,10 @@ function examplePage() {
     <article class="panel stack"><p class="eyebrow">Same evidence</p><h2>Source review, then critique</h2><p>A and B use one set of street pairs. Both concern the road surface. C is a separate sample with air measurements. Its interval includes zero.</p>
     <p>The two satellite estimates cannot establish a replicated 3 °C change in air temperature. C leaves smaller changes possible. The street comparisons alone cannot establish cause.</p><div class="tags">${atlas('D1','Overstated')} ${atlas('A3','Context swapped')}</div></article></div>
     <form class="readout before" data-form="advance"><p class="small">Your original test</p><p class="pre before">${esc(d.test)}</p><details><summary>Reopen the excerpts</summary>${sources(excerpts)}</details>
-    <div class="before">${field('contrast','Which observation separates the explanations? What still needs checking?')}</div>
+    <div class="before">${field('contrast','Which observation separates the explanations? What still needs checking?',{example:'I’d compare … and … to see whether …'})}</div>
     <div class="actions">${submit('Write my conclusion')}${back()}</div></form>`;
   return title('Guided example · Fictional','What would you defend?','Give your own answer before reopening the readings. No model will score or rewrite it.')+
-    `<div class="cols"><form class="sheet" data-form="finish">${step(3,labels)}${field('answer','What can the planning brief say?',{rows:4,tip:'Name the evidence, the most credible rival and the main limit.'})}${field('change','Did your test change your confidence? Why?',{rows:3})}<div class="actions">${submit('Save my reasoning')}${back()}</div></form>
+    `<div class="cols"><form class="sheet" data-form="finish">${step(3,labels)}${field('answer','What can the planning brief say?',{rows:4,tip:'Name the evidence, the most credible rival and the main limit.',example:'The evidence supports … Another explanation is … We still need …'})}${field('change','Did your test change your confidence? Why?',{rows:3,example:'I started out … Now I think … because …'})}<div class="actions">${submit('Save my reasoning')}${back()}</div></form>
     <aside class="readout stack"><p class="small">Where you started</p><p class="quote pre">${esc(d.view)}</p><p class="pre">${esc(d.test)}</p><hr><h3>Your weakest link</h3><p class="pre">${esc(d.weak)}</p>
       <div class="next-steps">
         <a class="btn alt" href="light.html" target="_blank" rel="noopener">Check my own sentence <span aria-hidden="true">↗</span></a>

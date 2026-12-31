@@ -9,8 +9,9 @@
   const time=()=>new Date().toISOString();
   const btn=(key,text,cls='alt')=>`<button type="button" class="${cls}" data-action="${key}">${text}</button>`;
   const field=(name,label,opts={})=>{
-    const {hint='',placeholder='',rows=2,limit=800,optional=false,value=d[name],frozen=false}=opts;
-    const attr=`name="${name}" maxlength="${limit}" ${frozen?'readonly':''} ${optional?'':'required'} placeholder="${esc(placeholder)}"`;
+    const {hint='',example,rows=2,limit=800,optional=false,value=d[name],frozen=false}=opts;
+    const cue=frozen?'readonly':`placeholder="e.g. ${esc(example)}"`;
+    const attr=`name="${name}" maxlength="${limit}" ${cue} ${optional?'':'required'}`;
     return `<label class="field">${label}${hint?`<span class="tip">${hint}</span>`:''}${rows===0?`<input type="text" ${attr} value="${esc(value)}">`:`<textarea rows="${rows}" ${attr}>${esc(value)}</textarea>`}</label>`;
   };
   const nav=(next,prev)=>`<div class="actions"><button type="submit">${next} <span aria-hidden="true">→</span></button>${prev?btn('back','← '+prev,'quiet'):''}</div>`;
@@ -22,9 +23,9 @@
     const lead=d.demo?'Start with the sample sentence or edit it. Three excerpts from a fictional study are ready for you to read.':'Bring one sentence and up to four short excerpts from a public paper. Light prepares two messages for you to paste into your usual AI chat.';
     return intro('What can you defend?',lead)+`
     <div class="cols"><form class="sheet intake" autocomplete="off">
-      ${field('claim','What would you like to write?',{hint:'Write your sentence here first. The first message lets the AI read the evidence without it. The second shares your sentence and notes so the AI can challenge your reasoning.',placeholder:d.demo?'One sentence in your own words':'e.g. Students who took a break recalled more words.',limit:650})}
+      ${field('claim','What would you like to write?',{hint:'Write your sentence here first. The first message lets the AI read the evidence without it. The second shares your sentence and notes so the AI can challenge your reasoning.',example:d.demo?'By week eight, the devices on …':'Students who took a break recalled more words.',limit:650})}
       <fieldset><legend>How sure are you?</legend><div class="choices">${confidence.map(s=>`<label class="radio"><input type="radio" name="confidence" value="${s}" ${s===d.confidence?'checked':''} required>${s.slice(0,-1)}</label>`).join('')}</div></fieldset>
-      ${field('test','What finding would change your mind?',{placeholder:'I would reconsider if …',limit:650})}
+      ${field('test','What finding would change your mind?',{example:d.demo?'I’d reconsider if the report showed …':'Both groups recalled the same number of words.',limit:650})}
       ${nav(d.demo?'Read the sample excerpts':'Add excerpts')}
       <p class="caveat">This page sends nothing to your chat. Save a draft before reloading or leaving.</p>
     </form>
@@ -56,21 +57,21 @@
     const match=(e)=>LightPaper.exists(e,paper);
     const lookup=`<details class="lookup" ${paper||d.doi?'open':''}><summary>Find open text by DOI</summary>
       <p class="manual">When you request a lookup, the public DOI goes to Europe PMC. Its article ID goes to PubMed Central, with Europe PMC as a fallback. No claim or notes go with it. You can also paste excerpts offline.</p>
-      <div class="inline">${field('doi','Public DOI',{rows:0,optional:true,limit:240,placeholder:'10.… or https://doi.org/…'})}${btn('find','Find open text')}</div>
+      <div class="inline">${field('doi','Public DOI or DOI link',{rows:0,optional:true,limit:240,example:'10.1038/s41598-021-89972-0'})}${btn('find','Find open text')}</div>
       <p id="fetch-state" class="tip" role="status"></p></details>`;
     return intro('Read before you ask',d.demo?'Read all three excerpts. Which details could weaken your interpretation?':'Paste up to four short excerpts from one paper, or use its DOI to look for an open copy and select passages. Include details that could weaken your interpretation.')+`
     <div class="cols"><form class="sheet intake" autocomplete="off">
     ${d.demo?'':lookup}
-    ${field('source','Public source',{rows:0,placeholder:'A short citation or DOI',hint:'This label goes into the first message. Keep your interpretation out of it.',limit:380,frozen:!!paper||d.demo})}
+    ${field('source','Public source',{rows:0,example:'Word recall study',hint:'Use a short citation or DOI. This label goes into the first message. Keep your interpretation out of it.',limit:380,frozen:!!paper||d.demo})}
     <p class="tip">Look for the sample or assignment, method, outcome and result with uncertainty. If a detail is missing, mark the gap in your first reading. Check adjacent sentences for qualifications.</p>
     ${d.excerpts.map((e,i)=>`<div class="excerpt"><div class="line"><span class="num">E${i+1} · Excerpt</span>
       ${!d.demo&&d.excerpts.length>1?btn('remove-'+i,'Remove E'+(i+1),'quiet'):''}</div>
-      ${field('at'+i,'Location',{value:e.at,rows:0,limit:240,placeholder:'Methods, page 4',frozen:d.demo})}
-      ${field('text'+i,'Exact passage',{value:e.text,rows:3,limit:900,placeholder:'Paste a short passage with its qualifiers.',frozen:d.demo})}
+      ${field('at'+i,'Location',{value:e.at,rows:0,limit:240,example:'Results, page 4',frozen:d.demo})}
+      ${field('text'+i,'Exact passage',{value:e.text,rows:3,limit:900,hint:d.demo?'':'Paste the exact words, including any qualifications. The example is fictional.',example:'“Mean recall was 8 words with a break and 6 without.”',frozen:d.demo})}
       <p class="tip" id="proof${i}">${d.demo?'Fictional material':match(e)?'Text and location matched the loaded copy.':'Manual excerpt · Check the wording in the source.'}</p>
       </div>`).join('')}
     ${!d.demo&&d.excerpts.length<4?btn('add','+ Add excerpt'):''}
-    <div class="divider">${field('judgement','Your first reading',{rows:3,hint:'What was measured or estimated? What counts as one independent unit? Which assumption of yours is weakest?',limit:1000})}</div>
+    <div class="divider">${field('judgement','Your first reading',{rows:3,hint:'What was measured or estimated? What counts as one independent unit? Which assumption of yours is weakest?',example:d.demo?'The lab counted … I’m assuming that …':'I’d count each student once. I’m assuming equal study time.',limit:1000})}</div>
     ${nav('Prepare message 1','My claim')}
     </form><aside class="panel review" id="sidebar">${paper?picker():`<p class="num">Your starting point</p><h2>${esc(d.claim)}</h2><p class="pre">${esc(d.test)}</p>
       <p class="divider">An excerpt can support a narrow claim. To claim that something is absent from an entire paper, examine the full text and relevant supplements.</p>
@@ -80,7 +81,7 @@
     return `<p class="num">Open copy · ${esc(paper.provider)}</p><h2>${esc(paper.title)}</h2>
     <p class="smallprint">${esc(paper.authors)} ${esc(paper.year)} · <a target="_blank" rel="noopener noreferrer" href="https://doi.org/${esc(paper.doi)}">Original ↗</a> · <a target="_blank" rel="noopener noreferrer" href="${esc(paper.licence)}">Licence ↗</a></p>
     <p class="manual">Choose a sentence to add it. Check adjacent sentences for qualifications. Paragraph numbers refer to this extraction. Tables, illustrations, equations and supplements may be missing. Publication notices can be missed.</p>
-    <label class="field">Find a sentence<input type="text" id="find-text" placeholder="Search in paragraphs" maxlength="120"></label>
+    <label class="field">Find a sentence<input type="text" id="find-text" placeholder="e.g. sample size" maxlength="120"></label>
     <div class="paper-list" id="list" tabindex="0" role="region" aria-label="Selectable source sentences"></div>
     ${btn('close-paper','Close source picker','quiet')}`;
   }
@@ -122,6 +123,7 @@
     </section>`;
   }
   function numbers(){
+    const examples=['20','18','9','20','16','8'];
     return `<details class="counts" ${d.counts.some(Boolean)?'open':''}>
       <summary>Check two groups’ counts · Optional</summary>
       <p>Use a fixed group and one yes/no outcome for each original member. Enter public aggregate counts only. Do not use pooled counts of replacements, repeated tests or changing groups.</p>
@@ -129,7 +131,7 @@
       <div class="count-grid"><div></div><b>Started</b><b>Known</b><b>Events</b>
       ${['A','B'].map((name,g)=>`<b>${name}</b>${['started','known outcomes','events'].map((label,i)=>{
         const k=3*g+i;
-        return '<input type="text" inputmode="numeric" maxlength="9" name="count'+k+'" autocomplete="off" value="'+esc(d.counts[k])+'" aria-label="Group '+name+' '+label+'">';
+        return `<input type="text" inputmode="numeric" maxlength="9" name="count${k}" autocomplete="off" placeholder="e.g. ${examples[k]}" value="${esc(d.counts[k])}" aria-label="Group ${name} ${label}">`;
       }).join('')}`).join('')}</div>
       <div id="count-result" role="status" aria-live="polite"></div>
       ${btn('reset-counts','Clear counts','quiet')}
@@ -164,11 +166,11 @@
     ${Light.clean(JSON.stringify(Light.source(d))).includes(Light.clean(d.claim))?'<p class="warning">Your starting sentence also appears in the source material. The first message may reveal your view.</p>':''}${packet(1)}
     ${omitted([d.claim,d.judgement].join('\n'),'Your opening notes')}
     ${numbers()}
-    ${field('firstReply','Paste the first reply to check its quotes · Optional',{optional:true,limit:16000,placeholder:'The comparison runs in this tab.'})}
+    ${field('firstReply','Paste the first reply to check its quotes · Optional',{optional:true,limit:16000,example:d.demo?'[E1] describes “…” The report also says …':'[E1] reports “8 words with a break” on average.'})}
     <div id="matches" class="matches"></div>
-    <div class="divider">${field('defence','What can you defend now?',{hint:'One or two statements, one per line. Include the relevant evidence IDs, such as [E1]. State the limit of your claim.',rows:4,limit:1400})}
+    <div class="divider">${field('defence','What can you defend now?',{hint:'One or two statements, one per line. Include the relevant evidence IDs, such as [E1]. State the limit of your claim.',example:d.demo?'For the racks in this study, the results show … [E3].':'In this test, the break group recalled two more words on average [E1].',rows:4,limit:1400})}
     <div id="scope" class="matches"></div>
-    ${field('update','How did your confidence change?',{hint:'Apply your original test. Give the strongest alternative explanation or remaining limitation.',limit:950})}</div>
+    ${field('update','How did your confidence change?',{hint:'Apply your original test. Give the strongest alternative explanation or remaining limitation.',example:d.demo?'My confidence depends on whether …':'I’m less sure. Study time might differ.',limit:950})}</div>
     ${nav('Prepare message 2','Evidence')}
     </form>${reference()}</div>`;
   }
@@ -176,7 +178,7 @@
     return intro('Make the final call','Check the AI’s reply against the excerpts. Decide which words to keep. You can finish in chat or keep a local record here.')+`
     <div class="cols"><section class="sheet intake">${packet(2)}
     ${numbers()}
-    ${field('reply','Paste the audit to check its coverage · Optional',{optional:true,limit:16000,rows:4,placeholder:'Look for a verdict for every C number.'})}
+    ${field('reply','Paste the audit to check its coverage · Optional',{optional:true,limit:16000,rows:4,example:d.demo?'C1 · The passage in [E3] says “…”':'C1 · Supported for this test only. [E1] gives averages of 8 and 6 words.'})}
     <div id="matches" class="matches"></div>
     <div class="divider">
       <div class="slip"><p class="tip">Your original reason to reconsider</p><p class="pre" id="my-test">${esc(d.test)}</p></div>
@@ -184,7 +186,7 @@
         <span class="tip">Check the direction yourself. A model can say “test met” when it means the opposite.</span>
         <select name="reconsider" aria-describedby="my-test">${reasons.map(x=>`<option value="${x}" ${d.reconsider===x?'selected':''}>${x||'Leave open · Optional'}</option>`).join('')}</select>
       </label>
-      ${field('decision','What will you keep, change or leave open?',{hint:'Write the version you would use and one remaining uncertainty. You can leave this open.',optional:true,rows:3,limit:1800})}</div>
+      ${field('decision','What will you keep, change or leave open?',{hint:'Write the version you would use and one remaining uncertainty. You can leave this open.',example:d.demo?'I’d report … I still need to check …':'I’ll report the two-word gap. I don’t know whether it lasted.',optional:true,rows:3,limit:1800})}</div>
     <div class="actions">${btn('export','Save my review','')}${btn('back','← My wording','quiet')}</div>
     <p class="caveat">This saves a plain-text record on your device. It covers excerpts from one source. A match can still mislead if the scope, units or quotation context changed.</p>
     <details class="before"><summary>When to go further</summary><p>Check the source again if the readers disagree, the conclusion depends on missing data, or the stakes are high. For additional papers, a separate reader or a documented source check, start <a href="index.html#challenge">Challenge</a>.</p></details>

@@ -84,7 +84,10 @@ async function instance(browser,file,width=1200){
   await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t}},configurable:true}));
   const click=name=>p.getByRole('button',{name,exact:true}).click();
   const field=k=>p.locator('[name="'+k+'"]');
-  const fill=(k,s)=>field(k).fill(s);
+  const fill=async(k,s)=>{
+    assert.match(await field(k).getAttribute('placeholder'),/^e\.g\. \S/,k);
+    await field(k).fill(s);
+  };
   const fitting=async()=>{
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),file+' overflow on '+width);
     assert.equal(await p.locator('main img').count(),0);
@@ -109,6 +112,8 @@ async function manual(browser,file,width){
   const sentence=field('claim');
   assert.match(await sentence.getAttribute('placeholder'),/^e\.g\. .+\.$/);
   assert(await sentence.evaluate(el=>el.matches(':placeholder-shown') && el.validity.valueMissing));
+  const initial=JSON.parse(await download('Save draft','RIE-Light-draft.json')).data;
+  assert.equal(initial.claim,'');assert.equal(initial.test,'');
   await click('Add excerpts');
   assert.equal(await p.locator('#packet').count(),0);
   await fill('claim','   ');await p.getByRole('radio').first().check();await fill('test',test);
@@ -133,6 +138,8 @@ async function manual(browser,file,width){
   assert((await p.locator('#matches').textContent()).includes('Unknown evidence · E99'));
   assert((await p.locator('#matches').textContent()).includes('No exact match'));
   await p.locator('.counts summary').click();
+  assert.equal(await p.locator('#count-result').textContent(),'');
+  assert.deepEqual(await p.locator('.count-grid input').evaluateAll(fields=>fields.map(f=>f.value)),Array(6).fill(''));
   const values=['100','80','60','100','40','20'];
   for(const [i,n] of values.entries())await fill('count'+i,n);
   const counts=await p.locator('#count-result').textContent();
@@ -188,9 +195,12 @@ async function sample(browser,file){
   await p.getByText('Optional setup for OpenCode or e-infra GLM',{exact:true}).click();
   const config=await download('Save OpenCode profile','opencode.json');
   assert.deepEqual(JSON.parse(config),Light.reader);
-  await click('Try a sample');await click('Read the sample excerpts');
+  await click('Try a sample');
+  for(const name of ['claim','test'])assert.match(await field(name).getAttribute('placeholder'),/^e\.g\. \S/);
+  await click('Read the sample excerpts');
   assert.equal(await p.locator('.excerpt').count(),3);assert.equal(await field('text0').getAttribute('readonly'),'');
   assert.equal(await p.locator('.lookup').count(),0);
+  assert.equal(await p.locator('[readonly][placeholder]').count(),0);
   await fill('judgement','Count the racks.');await click('Prepare message 1');
   assert((await p.locator('#packet').textContent()).includes('failed devices were replaced'));
   assert(!(await p.locator('#packet').textContent()).includes('More of the original'));
@@ -248,6 +258,7 @@ async function sources(browser,file){
   await p.evaluate(()=>window.mode='hold');await click('Find open text');await click('Cancel lookup');
   assert(await field('source').isEditable());
   await p.evaluate(()=>window.mode='fallback');await click('Find open text');await p.locator('#find-text').waitFor();
+  assert.match(await p.locator('#find-text').getAttribute('placeholder'),/^e\.g\. \S/);
   assert((await p.locator('#sidebar').textContent()).includes('Europe PMC'));
   await p.locator('#find-text').fill('uncertain');await click('The result was uncertain.');
   assert((await p.locator('#proof0').textContent()).includes('matched'));

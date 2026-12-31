@@ -5,13 +5,13 @@ function drill() {
   const d=current(), c=cases[exercise];
   const head=title('Practice · Fictional case '+(exercise+1)+' of 2',esc(c.title),esc(c.question),button('switch',exercise?'First case':'Try the second case','alt'));
   const report=`<section class="sheet stack"><p class="eyebrow">The agent’s report</p><p class="quote">${esc(c.report)}</p></section>`;
-  if(!d.stage)return head+`<div class="cols">${report}<form data-form="advance" class="readout stack"><h2>First impression</h2><p>Read the report once. You’ll get the source excerpts next.</p>${field('first','How convincing is this? Why?',{rows:3})}${submit('Check the claims')}<p class="tip">Offline exercise. The names, reports and numbers are invented. The answer key stays hidden until you give each claim a reason.</p></form></div>`;
+  if(!d.stage)return head+`<div class="cols">${report}<form data-form="advance" class="readout stack"><h2>First impression</h2><p>Read the report once. You’ll get the source excerpts next.</p>${field('first','How convincing is this? Why?',{rows:3,example:'The part that most influenced me was … because …'})}${submit('Check the claims')}<p class="tip">Offline exercise. The names, reports and numbers are invented. The answer key stays hidden until you give each claim a reason.</p></form></div>`;
   if(d.stage===1)return head+`<div class="panel"><div class="line"><h2>Judge the wording</h2><span class="num">5 claims</span></div>
     <p class="before"><strong>Supported</strong> means the excerpts carry the claim. <strong>Overstated</strong> means a detail shows the wording goes too far. <strong>Uncertain</strong> means a deciding observation or comparison is missing. Judge each claim using only these excerpts.</p><details><summary>Read the report again</summary><p>${esc(c.report)}</p></details></div>
     <div class="folio before">${sources(c.sources)}<form class="questions" data-form="advance">
     ${c.claims.map((v,i)=>`<div class="question"><fieldset><legend><span class="num">Claim 0${i+1}</span>${esc(v.text)}</legend>
     <div class="choices">${Object.entries(names).map(([k,n])=>`<label class="radio"><input type="radio" name="choice${i}" value="${k}" required ${d['choice'+i]===k?'checked':''}>${n}</label>`).join('')}</div>
-    ${field('reason'+i,'Your reason',{hint:'Which detail matters?'})}</fieldset></div>`).join('')}
+    ${field('reason'+i,'Your reason',{example:'Excerpt … says “…” so I think …'})}</fieldset></div>`).join('')}
     <div class="actions">${submit('Reveal the key')}${back('Report')}</div></form></div>`;
   const missed=c.claims.filter((v,i)=>v.answer==='supported'&&d['choice'+i]!=='supported').length;
   const accepted=c.claims.filter((v,i)=>v.answer!=='supported'&&d['choice'+i]==='supported').length;
@@ -21,7 +21,7 @@ function drill() {
     <p><span class="label ${v.answer===d['choice'+i]?'':'amber'}">Key · ${names[v.answer]}</span></p><p>${esc(v.why)}</p>
     <div class="tags">${v.atlas.map(id=>atlas(id,riskNames[id])).join('')}</div></article>`).join('')}</div></div>
     <form class="sheet before stack" data-form="defend"><p class="eyebrow">Defend your reasoning</p><h2>${esc(c.defend)}</h2>
-    ${field('answer','Your answer',{rows:3,fixed:d.stage===3})}
+    ${field('answer','Your answer',{rows:3,fixed:d.stage===3,example:exercise?'I’d place … and count … because …':'I’d tell the grower … because excerpt … shows …'})}
     ${d.stage===2?submit('Compare my reasoning'):`<div class="readout"><p>${esc(c.debrief)}</p></div><div class="actions">${button('save','Save my answers')}${button('switch',exercise?'First case':'Second case','alt')}</div>`}</form>`;
 }
 function guide() {
