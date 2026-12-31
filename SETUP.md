@@ -22,7 +22,7 @@ Python's standard library is enough. An agent can clone the project with Git, us
 
 ## How many tokens?
 
-[Light](LIGHT.md) used 47–50% fewer processed tokens than the older four-message chat check on the same passages. The reduction came from fewer requests. Each one brings along the client’s context. New input rose in one client. This comparison excludes starting an agent from a link and does not measure ordinary chat or the full Challenge.
+[Light](LIGHT.md) used 47–50% fewer processed tokens than the older four-message chat check on the same passages. The reduction came from fewer requests. Each one brings along the client’s context. New input rose in one client. This comparison excludes starting an agent from a link and does not measure ordinary chat or the full Challenge. In a separate [local navigation trial](LIGHT.md#what-happens-if-an-agent-finds-the-page-for-you), finding Light from a repository link alone added about 93k–470k processed tokens. Opening the worksheet yourself uses none.
 
 An opening message is short, but coding agents also read instructions, schemas and tool results. In the [three-client pilot](FIRST-RUN.md) reaching the first research prompt used about **23,000–80,000 new input tokens** plus cache reads and output. One complete paper exercise used about **158,000–521,000 new input tokens**, 18,000–174,000 output tokens and millions of repeated cache reads. This is a sample from configured clients. Check your provider's usage display for your own allowance. There is no guaranteed cap.
 

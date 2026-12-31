@@ -9,7 +9,7 @@ The question is small. **Which parts of my sentence can I defend from these pass
 1. Write one sentence, how sure you are and one observation that would change your mind. **Try a sample** supplies a fictional case if you have no paper handy.
 2. Select up to four excerpts. Include the sample or assignment, methods, measurement and result with uncertainty. Look for an awkward qualification. Give each a location. Record what you think the evidence shows and the weakest assumption in your reading.
 3. Copy **message 1** into a fresh chat away from other work. It contains the source, locations and passages. It leaves out your position, confidence, change test and judgement. Check the reply against the original. Which words did the agent add from memory?
-4. Write one or two statements in your own words, one per line. Include the evidence IDs, your updated confidence and a remaining uncertainty. Send **message 2 to the same chat**. It distinguishes the statements to audit from the notes about how you reached them. Check the reply against each statement. You choose the final wording.
+4. Write one or two statements in your own words, one per line. Include the evidence IDs, your updated confidence and a remaining uncertainty. Send **message 2 to the same chat**. It distinguishes the statements to audit from the notes about how you reached them. Check the reply against each statement. Read your original reason for reconsidering once more. Did it happen? You can record your answer and final wording on the page. That last decision stays out of both messages.
 
 The page prepares messages and makes no AI calls. Pasting replies back into the page is optional. It can flag missing labels, unknown evidence IDs, unmatched double-quoted phrases and some omissions. Where both sides of one ellipsis match uniquely within a passage, it can show the skipped words. It cannot judge meaning or verify a claim. A quote may match the wrong excerpt. The vocabulary list shows some words and numbers absent from the source text. A sound paraphrase can appear there too.
 
@@ -40,12 +40,27 @@ We used one fresh chat per condition with the clients configured on one machine 
 
 We checked recorded user inputs and model identities against client records and counted completed responses once. Codex includes cache reads in input. Claude reports cache creation separately, which we include in new input. For Antigravity we treated input and reported cache reads as additive, with no separate write count. OpenCode reports reasoning separately from visible output. The table includes both. Its configured provider was `metacentrum-glm/glm`. A local model description does not establish which server build answered.
 
+## What happens if an agent finds the page for you?
+
+**Give students the worksheet directly.** Opening the portable file needs no model calls. Each browser we tried opened the sample with a single page request. By contrast, finding the page from a repository address took more tokens than checking the passages in all four coding clients.
+
+In a separate trial we supplied one sentence with a goal and a loopback URL for a local copy of `0f83838`. It served the README and tracked files over HTTP. GitHub’s source view, network access and permissions will differ. We supplied no evidence or claim. Counts below cover navigation only.
+
+| Client | Model requests | Processed tokens | What the writer saw |
+|---|---:|---:|---|
+| Codex | 8 | 259,203 | Direct link and a reminder to start privately. |
+| Claude Code | 5 | 470,171 | Worksheet in the browser pane and an explicit fresh-chat instruction. |
+| Antigravity | 8 | 204,882 | Opened Light, then asked for the private claim in chat. |
+| OpenCode | 4 | 92,594 | Found the file and explained the private step. Suggested reusing the launch chat for a new paper. Use a fresh chat instead. |
+
+After a change to the page and handoff instructions, a fresh Helium trial with the same request at `2553bfb` gave the link and stopped. The repeat used 424,105 tokens over 13 requests. An automatic browser worker on a different model contributed 113,479 tokens to the first trial and 331,258 to the repeat. A single repeat cannot establish reliability. The two-message paper checks used no browser or other workers.
+
 ## Where the savings held and where they did not
 
 The first shortened version mixed confidence notes and final wording. Three clients focused on the notes and missed a complete audit. We kept both readings, then labelled the statements **C1** and **C2** and asked for a verdict on each before discussing confidence.
 
 - In the revised exercise all four distinguished a canopy estimate from a direct pedestrian-height air measurement, limited the absence claim to the supplied passages and flagged the unsupported platform detail. Sol and Sonnet had already assumed a satellite in their first readings. There was also disagreement about the unit of analysis. The excerpts alone do not establish independence.
-- A fictional study changed the handling of failed devices. All four kept the observed difference between racks while questioning the survival of the original devices after replacements. A first control did not fully define survival. Two responses noticed the ambiguity. We retained that control and added a separate version with an explicit definition. All four then recognised 228/240 versus 192/240 original survivors, with some qualifications about assignment and the census.
+- A fictional study changed the handling of failed devices. All four kept the observed difference between racks while questioning the survival of the original devices after replacements. A first control did not fully define survival. Two responses noticed the ambiguity. We retained that control and added a separate version with an explicit definition. All four then recognised 228/240 versus 192/240 original survivors, with some qualifications about assignment and the census. Several replies used “test met” to describe the evidence supporting survival, even though the writer had asked what would make them reconsider. The final screen now puts that exact condition beside the decision.
 - After the wording was fixed we tested a separate fictional education trial. Among the 120 of 200 students who returned, 75% versus 50% passed. All four rejected extending that difference to everyone assigned. The regular GLM reply referred to both 100 and 80 missing students. Only 80 were missing. Sonnet explicitly caught a quote that dropped the restriction to returners. These observations prompted the optional local counts and ellipsis checks. They use no model calls and do not change the measured messages.
 - These checks exercise specific reasoning failures. They do not establish equal quality across research fields or replace full source review.
 
@@ -53,7 +68,7 @@ The first shortened version mixed confidence notes and final wording. Three clie
 
 **OpenCode v2 with an existing institutional account.** In Light, expand **Using OpenCode or e-infra GLM?** and inspect the profile. Save it as `opencode.json` in a new, empty folder. Open that folder in OpenCode. Select `rie-light` and the correct institutional provider and model. Confirm the route before sharing text. The profile only defines a primary reader that denies tools. It contains no endpoint, keys, model selection or changes to shared settings. If you're already using the normal client, the same messages work without this step. [OpenCode agent format](https://opencode.ai/docs/agents/) · [Project configuration](https://opencode.ai/docs/config/)
 
-With the same two messages the optional OpenCode reader used 15,770 processed tokens on the paper, including 9,649 new input. It took about 195 seconds, compared with about 120 for the regular OpenCode run. The replacement case took about 528 seconds in the optional setup. Smaller counts can still mean longer waits. A separate Codex run with apps, plugins, web search and subagents disabled for that process used 20,126 tokens on the paper. These settings are optional. Both clients retained the main distinction in these exercises.
+With the same two messages the optional OpenCode reader used 15,770 processed tokens on the paper, including 9,649 new input. It took about 195 seconds, compared with about 120 for the regular OpenCode run. The replacement case took about 528 seconds in the optional setup. Smaller counts can still mean longer waits. The optional GLM run had more new input than the regular one. A separate Codex run with apps, plugins, web search and subagents disabled for that process used 20,126 tokens on the paper, including 1,397 new input. These settings are optional. Both clients retained the main distinction in these exercises.
 
 ## For maintainers
 

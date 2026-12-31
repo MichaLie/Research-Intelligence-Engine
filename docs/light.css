@@ -73,6 +73,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--mono);paddin
 .matches ul{margin:0;padding-left:17px}
 .matches p{margin:12px 0}
 .matches .miss{margin:7px 0;padding:7px 10px}
+.intake .revisit{margin:14px 0 20px}
+.revisit select{display:block;width:100%;margin-top:8px;min-height:44px;background:white;border:1px solid #79968f;border-radius:7px;padding:8px 10px;font-weight:450}
 .counts{font-size:15px}
 .counts p{margin:8px 0}
 .count-grid{display:grid;grid-template-columns:22px repeat(3,minmax(0,1fr));align-items:center;gap:6px;margin-top:12px}

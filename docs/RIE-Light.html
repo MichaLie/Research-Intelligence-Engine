@@ -31,7 +31,7 @@ SOFTWARE.
   <meta name="color-scheme" content="light">
   <meta name="description" content="Write your first reading privately in Light. Agents opening Light should share the link, then stop. Never ask for the claim in chat.">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E5G07pMiCaYdu6HrP/o8daduTt4NBNh+DvIPx5+7X/k='; style-src 'sha256-1qCM5/eTtRDM/URT0BEu2ob0qKoUYjKREBOJZMbupms='; connect-src https://www.ebi.ac.uk/europepmc/webservices/rest/ https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e56gfvN+loRPwBOS34Z6CrO0uHxxFNwA2D0qIF1depQ='; style-src 'sha256-ZiYspBYdVqXwZ+SLghgJNfAjMr39OjBbwrE9N4TxFIg='; connect-src https://www.ebi.ac.uk/europepmc/webservices/rest/ https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
   <title>Light · Research Intelligence Engine</title>
 <style>
 /* No external fonts or resources. */
@@ -247,6 +247,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--mono);paddin
 .matches ul{margin:0;padding-left:17px}
 .matches p{margin:12px 0}
 .matches .miss{margin:7px 0;padding:7px 10px}
+.intake .revisit{margin:14px 0 20px}
+.revisit select{display:block;width:100%;margin-top:8px;min-height:44px;background:white;border:1px solid #79968f;border-radius:7px;padding:8px 10px;font-weight:450}
 .counts{font-size:15px}
 .counts p{margin:8px 0}
 .count-grid{display:grid;grid-template-columns:22px repeat(3,minmax(0,1fr));align-items:center;gap:6px;margin-top:12px}
@@ -539,8 +541,8 @@ const LightPaper = (() => {
 (() => {
   const $=s=>document.querySelector(s),work=$('#work');
   const esc=x=>String(x??'').replace(/[<>"'&]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const empty=()=>({at:'',text:''}), emptyCounts=()=>Array(6).fill(''), blank=()=>({stage:0,counts:emptyCounts(),claim:'',confidence:'',test:'',source:'',doi:'',excerpts:[empty()],judgement:'',firstReply:'',defence:'',update:'',reply:'',decision:'',demo:false,started:'',judged:''});
-  const confidence=['Unsure.','Fairly confident.','Very confident.'];
+  const empty=()=>({at:'',text:''}), emptyCounts=()=>Array(6).fill(''), blank=()=>({stage:0,counts:emptyCounts(),claim:'',confidence:'',test:'',source:'',doi:'',excerpts:[empty()],judgement:'',firstReply:'',defence:'',update:'',reply:'',reconsider:'',decision:'',demo:false,started:'',judged:''});
+  const confidence=['Unsure.','Fairly confident.','Very confident.'],reasons=['','Yes','No','Unclear'];
   let d=blank(),paper=null,request=null,flash,selection=[],loaded=false;
   const time=()=>new Date().toISOString();
   const btn=(key,text,cls='alt')=>`<button type="button" class="${cls}" data-action="${key}">${text}</button>`;
@@ -576,7 +578,8 @@ const LightPaper = (() => {
     <details class="budget-light"><summary>How many tokens will I use?</summary>
       <p>In one test, the two messages together contained about <strong>584 tokens</strong> including four short excerpts and the writer’s notes. Longer inputs will use more.</p>
       <p>Coding clients add their own instructions, reread context and generate a reply. Including those, we recorded <strong>33,099</strong> tokens for Sol in Codex, <strong>36,843</strong> for e-infra GLM in OpenCode, <strong>65,665</strong> for Helium in Antigravity and <strong>184,704</strong> for Sonnet in Claude Code.</p>
-      <p>One run each. Counts include cache reads and output. They cannot predict charges or quota use. We didn’t measure ordinary chat. Check your account before sending.</p></details>
+      <p>One run each. Counts include cache reads and output. They cannot predict charges or quota use. We didn’t measure ordinary chat. Check your account before sending.</p>
+      <p>Opening this worksheet directly uses no model tokens. Asking an agent to find it first took more tokens than the two messages in every client we tested.</p></details>
     <details class="budget-light"><summary>Using OpenCode or e-infra GLM?</summary>
       <p>Start in an empty folder. Choose your institution’s configured GLM model and confirm the provider before you paste. The page has no access to your account.</p>
       <p><strong>Optional for OpenCode v2</strong> · For a text-only reader, save the settings below as <code>opencode.json</code> in a new, empty folder. Open that folder in OpenCode. Select <strong>rie-light</strong> and your model. Leave any existing settings files alone.</p>
@@ -650,7 +653,7 @@ const LightPaper = (() => {
   function packet(i){
     const first=i===1;
     return `<section class="packet"><p class="num">Message ${i} of 2</p><h2>${first?'Start a new chat':'Return to the same chat'}</h2>
-      <p>${first?'Paste this in a fresh chat away from other work. Your claim, confidence and judgement stay here for now. Check for details the model adds from memory.':'This shares your original view, first judgement, confidence, test and defended wording. The agent checks each claim separately.'}</p>
+      <p>${first?'Paste this in a fresh chat away from other work. Your claim, confidence and judgement stay here for now. Look for details added from memory. Do the excerpts establish which observations are independent?':'This shares your original view, first judgement, confidence, test and defended wording. The agent checks each claim separately.'}</p>
       ${btn('copy','Copy message '+i,'')}<p class="tip">Review before sharing. Only paste public material. Wait for the reply, then return here.</p>
       <details id="preview"><summary>See exactly what goes to the agent</summary><pre tabindex="0" id="packet">${esc(first?Light.first(d):Light.second(d))}</pre></details>
     </section>`;
@@ -709,7 +712,13 @@ const LightPaper = (() => {
     ${field('reply','Paste the audit to check its coverage · Optional',{optional:true,limit:16000,rows:4,placeholder:'Look for a verdict for every C number.'})}
     <div id="matches" class="matches"></div>
     ${numbers()}
-    <div class="divider">${field('decision','What will you keep, change or leave open?',{hint:'Write the version you would use and one remaining uncertainty. You can leave this open.',optional:true,rows:3,limit:1800})}</div>
+    <div class="divider">
+      <div class="slip"><p class="tip">Your original reason to reconsider</p><p class="pre" id="my-test">${esc(d.test)}</p></div>
+      <label class="field revisit">Did you find that reason in the evidence?
+        <span class="tip">Check the direction yourself. A model can say “test met” when it means the opposite.</span>
+        <select name="reconsider" aria-describedby="my-test">${reasons.map(x=>`<option value="${x}" ${d.reconsider===x?'selected':''}>${x||'Leave open · Optional'}</option>`).join('')}</select>
+      </label>
+      ${field('decision','What will you keep, change or leave open?',{hint:'Write the version you would use and one remaining uncertainty. You can leave this open.',optional:true,rows:3,limit:1800})}</div>
     <div class="actions">${btn('export','Save my review','')}${btn('back','← My wording','quiet')}</div>
     <p class="caveat">This saves a plain-text record on your device. It covers excerpts from one source. A match can still mislead if the scope, units or quotation context changed.</p>
     <details class="before"><summary>When to go further</summary><p>Check the source again if the readers disagree, the conclusion depends on missing data, or the stakes are high. For additional papers, a separate reader or a documented source check, start the full Challenge in the project.</p></details>
@@ -805,7 +814,7 @@ const LightPaper = (() => {
       const data=await LightPaper.find(d.doi,pending.signal,x=>status.textContent=x);
       if(request!==pending)return;
       paper=data;d.source=(data.doi+' · '+data.title).slice(0,380);
-      d.excerpts=[empty()];d.counts=emptyCounts();d.judgement='';d.firstReply='';d.defence='';d.update='';d.reply='';d.decision='';d.judged='';
+      d.excerpts=[empty()];d.counts=emptyCounts();d.judgement='';d.firstReply='';d.defence='';d.update='';d.reply='';d.reconsider='';d.decision='';d.judged='';
       request=null;draw(false);$('#find-text').focus();tell('Open article loaded. Pick up to four sentences.');
     }catch(e){
       if(request!==pending)return;
@@ -845,6 +854,7 @@ const LightPaper = (() => {
     lines.push('My first reading · '+d.judged,d.judgement,'First agent response as pasted',d.firstReply||'Not recorded',
       'Statements I asked to check',...d.defence.split('\n').filter(s=>s.trim()).map((t,i)=>'C'+(i+1)+' · '+t),
       'My update',d.update,'Audit as pasted',d.reply||'Not recorded','Local checks',$('#matches').innerText||'No audit pasted',
+      'Did I find my original reason to reconsider in the evidence?',d.reconsider||'Open',
       'My decision',d.decision.trim()?d.decision:'Open','Prompts prepared here. Sending them and context isolation are unverified.',Light.first(d),Light.second(d));
     return lines.join('\n\n')+'\n';
   }
@@ -869,7 +879,11 @@ const LightPaper = (() => {
       next.counts=data.counts.slice();
     }
     next.stage=data.stage;next.demo=data.demo;next.confidence=data.confidence;
-    if(next.stage<3&&(next.reply||next.decision))throw Error();
+    if(data.reconsider!==undefined){
+      if(!reasons.includes(data.reconsider))throw Error();
+      next.reconsider=data.reconsider;
+    }
+    if(next.stage<3&&(next.reply||next.reconsider||next.decision))throw Error();
     if(next.stage<2&&(next.firstReply||next.defence||next.update))throw Error();
     if(/[\r\n]/.test(next.source+next.doi)||next.excerpts.some(e=>/[\r\n]/.test(e.at)))throw Error();
     if(next.demo&&(!next.source.trim()||next.excerpts.some(e=>!e.at.trim()||!e.text.trim())))throw Error();
@@ -954,13 +968,13 @@ const LightPaper = (() => {
       d.excerpts.splice(i,1);d.judged='';draw(false);$('input[name=at0]').focus();
     }
     if(key==='back'){
-      if(d.stage===2&&(d.counts.some(Boolean)||d.firstReply||d.defence||d.update||d.reply||d.decision)){
+      if(d.stage===2&&(d.counts.some(Boolean)||d.firstReply||d.defence||d.update||d.reply||d.reconsider||d.decision)){
         if(!confirm('Reopening evidence clears later responses, counts and defended wording. Save a draft first if you want to keep them.'))return;
-        d.firstReply=d.defence=d.update=d.reply=d.decision='';d.counts=emptyCounts();
+        d.firstReply=d.defence=d.update=d.reply=d.reconsider=d.decision='';d.counts=emptyCounts();
       }
-      if(d.stage===3&&(d.reply||d.decision)){
+      if(d.stage===3&&(d.reply||d.reconsider||d.decision)){
         if(!confirm('Revising the statements clears the old audit and decision. Save a draft first to keep them.'))return;
-        d.reply=d.decision='';
+        d.reply=d.reconsider=d.decision='';
       }
       d.stage--;draw();
     }
