@@ -3,7 +3,7 @@
 const work = document.querySelector('#work');
 const notice = document.querySelector('#notice');
 const homepage = work.querySelector('.home');
-const routes = ['home','challenge','investigate','practice','guide','example'];
+const routes = ['home','challenge','investigate','practice','guide','example','download'];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const atlas = (id,name) => `<a href="https://michalie.github.io/agent-risk-atlas/#${id}" target="_blank" rel="noopener noreferrer">${id} · ${esc(name)} ↗</a>`;
 const button = (action,text,cls='') => `<button type="button" class="${cls}" data-action="${action}">${text}</button>`;
@@ -15,7 +15,6 @@ const field = (name,label,opts={}) => {
 };
 const submit = text => `<button type="submit">${text} <span aria-hidden="true">→</span></button>`;
 const title = (k,h,p,extra='') => `<div class="title"><div><p class="eyebrow">${k}</p><h1 tabindex="-1">${h}</h1><p class="intro">${p}</p></div>${extra}</div>`;
-const step = (i,labels) => `<div class="steps">${labels.map((v,n)=>`<span ${n===i?'aria-current="step"':''}>0${n+1} ${v}</span>`).join('')}</div>`;
 const back = (text='Back') => button('back','← '+text,'quiet');
 const fresh = () => ({stage:0});
 const drafts = {challenge:fresh(),investigate:fresh(),example:fresh()};
@@ -35,15 +34,9 @@ const excerpts = [
 ];
 const privacy = `<p class="privacy"><svg width="18" height="19" viewBox="0 0 18 19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="8" width="12" height="10" rx="2"/><path d="M5 8V5a4 4 0 0 1 8 0v3M9 12v3"/></svg><span>This page keeps drafts in memory until you reload or close it. Nothing is sent automatically. Use public material when sharing with a cloud agent.</span></p>`;
 function roadmap(full) {
-  return `<aside><div class="aside"><p class="small">Independent investigator</p><h2>One question.<br>Two ways to read it.</h2>
-  <svg class="diagram" viewBox="0 0 360 128" role="img" aria-label="Your question splits into an independent reading and a critique of your case, then the two are compared.">
-    <g fill="none" stroke-width="2.1"><path d="M14 64C77 64 69 19 127 19H232C290 19 285 64 346 64" stroke="#ffcf80"/><path d="M14 64C77 64 69 109 127 109H232C290 109 285 64 346 64" stroke="#89dfc4"/></g>
-    <g fill="#113e3c" stroke="#ddf3e7" stroke-width="2"><circle cx="14" cy="64" r="7"/><circle cx="346" cy="64" r="7"/></g>
-    <circle cx="180" cy="19" r="5" fill="#ffcf80"/><circle cx="180" cy="109" r="5" fill="#89dfc4"/>
-    <g text-anchor="middle" fill="#fff" font-size="15" font-family="system-ui"><text x="180" y="49">Question alone</text><text x="180" y="87">Your interpretation</text></g>
-  </svg>
-  <div class="legend"><i class="dot"></i><p><strong>The investigator</strong> considers alternatives from the question alone, when a separate context is available.</p>
-  <i class="dot mint"></i><p><strong>The critic</strong> tests your reading against the papers. What else could explain the result?</p></div>
+  return `<aside><div class="aside"><h2>Who reads what?</h2>
+  <div class="legend"><p><strong>The investigator</strong> considers alternatives from the question alone, when a separate context is available.</p>
+  <p><strong>The critic</strong> tests your reading against the papers. What else could explain the result?</p></div>
   <p>${full?'Follow new leads over two to five rounds.':'Start with one round.'} You decide which argument survives.</p></div>
   ${privacy}<details><summary>What can still go wrong?</summary><p>The wording of a question can give a hunch away. A new chat can share memory, tools or model biases. Check which evidence overlaps before treating two readings as independent.</p><div class="tags before">${atlas('B6','Your hunch, adopted')} ${atlas('E2','Shared blind spots')}</div></details></aside>`;
 }

@@ -77,7 +77,10 @@ async function instance(browser,file,width=1200){
   await p.goto(url(file));await p.locator('h1').waitFor();
   const hint=await p.locator('label').filter({has:p.locator('[name=claim]')}).innerText();
   assert.match(hint,/Write your sentence here first\./);
-  assert.match(hint,/first message.*evidence without.*second.*sentence and notes/i);
+  assert.match(hint,/first message leaves it out.*second includes it and your notes/i);
+  const explanation=await p.locator('.light-note').innerText();
+  assert.match(explanation,/fresh chat.*excerpts without your claim/i);
+  assert.match(explanation,/second message into the same chat/i);
   assert.doesNotMatch(await p.locator('main').innerText(),/Never ask for the claim|If an agent opened Light/i);
   assert.match(await p.locator('.intro').innerText(),/up to four short excerpts.*your usual AI chat/);
   assert(await p.getByText('What finding would change your mind?',{exact:true}).isVisible());
@@ -191,16 +194,35 @@ async function manual(browser,file,width){
   assert.deepEqual(network,[]);await done();
 }
 async function sample(browser,file){
-  const {p,network,click,field,fill,download,accept,done}=await instance(browser,file,390);
+  const {p,network,click,field,fill,download,reopen,accept,done}=await instance(browser,file,390);
+  const fits=async()=>{
+    const clipped=await p.locator('textarea').evaluateAll(nodes=>
+      nodes.filter(n=>n.scrollHeight>n.clientHeight+1||n.scrollWidth>n.clientWidth+1).map(n=>n.name));
+    assert.deepEqual(clipped,[],file+' should show each passage in full');
+  };
+  assert(await p.locator('[name=claim]').evaluate(n=>n.getBoundingClientRect().top<innerHeight*0.6));
+  assert(await p.getByRole('button',{name:'Add excerpts'}).evaluate(n=>n.getBoundingClientRect().bottom<=innerHeight));
   await p.getByText('Optional setup for OpenCode or e-infra GLM',{exact:true}).click();
   const config=await download('Save OpenCode profile','opencode.json');
   assert.deepEqual(JSON.parse(config),Light.reader);
   await click('Try a sample');
+  await fits();
   for(const name of ['claim','test'])assert.match(await field(name).getAttribute('placeholder'),/^e\.g\. \S/);
   await click('Read the sample excerpts');
   assert.equal(await p.locator('.excerpt').count(),3);assert.equal(await field('text0').getAttribute('readonly'),'');
   assert.equal(await p.locator('.lookup').count(),0);
   assert.equal(await p.locator('[readonly][placeholder]').count(),0);
+  assert((await field('text1').inputValue()).endsWith('No devices were moved or lost.'));
+  await fits();
+  await p.setViewportSize({width:320,height:820});
+  await fits();
+  const draft=await download('Save draft','RIE-Light-draft.json');
+  await p.reload();
+  await reopen(draft);
+  await p.getByText('Reopened local draft.',{exact:false}).waitFor();
+  assert((await field('text1').inputValue()).endsWith('No devices were moved or lost.'));
+  await fits();
+  await p.setViewportSize({width:390,height:820});
   await fill('judgement','Count the racks.');await click('Prepare message 1');
   assert((await p.locator('#packet').textContent()).includes('failed devices were replaced'));
   assert(!(await p.locator('#packet').textContent()).includes('More of the original'));

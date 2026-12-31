@@ -12,32 +12,30 @@
     const {hint='',example,rows=2,limit=800,optional=false,value=d[name],frozen=false}=opts;
     const cue=frozen?'readonly':`placeholder="e.g. ${esc(example)}"`;
     const attr=`name="${name}" maxlength="${limit}" ${cue} ${optional?'':'required'}`;
-    return `<label class="field">${label}${hint?`<span class="tip">${hint}</span>`:''}${rows===0?`<input type="text" ${attr} value="${esc(value)}">`:`<textarea rows="${rows}" ${attr}>${esc(value)}</textarea>`}</label>`;
+    return `<label class="field">${label}${hint?`<span class="tip">${hint}</span>`:''}${rows===0&&!frozen?`<input type="text" ${attr} value="${esc(value)}">`:`<textarea rows="${frozen?1:rows}" ${attr}>${esc(value)}</textarea>`}</label>`;
   };
   const nav=(next,prev)=>`<div class="actions"><button type="submit">${next} <span aria-hidden="true">→</span></button>${prev?btn('back','← '+prev,'quiet'):''}</div>`;
-  const intro=(h,lead)=>`<div class="title"><div><p class="eyebrow">Light · One paper</p><h1 tabindex="-1">${h}</h1><p class="intro">${lead}</p></div>${d.stage===0?btn('sample','Try a sample'):''}</div>
-    <div class="light-step" role="group" aria-label="Progress">${['Claim','Evidence','Compare','Decide'].map((t,i)=>`<span ${d.stage===i?'aria-current="step" class="active"':i<d.stage?'class="done"':''}><b>0${i+1}</b> ${t}</span>`).join('')}</div>
+  const intro=(h,lead)=>`<div class="title"><div><p class="eyebrow">Light · One paper</p><h1 tabindex="-1">${h}</h1><p class="intro">${lead}</p></div></div>
+    ${step(d.stage,['Claim','Evidence','Compare','Decide'])}
     ${d.demo?'<div class="sample-line"><span class="sample">Fictional practice case</span>'+btn('exit-sample','Use my own source','quiet')+'</div>':''}${loaded?'<p class="manual">Reopened local draft. Review all text before copying. Source matches must be checked again after reopening.</p>':''}`;
   const tell=text=>{clearTimeout(flash);$('#notice').textContent=text;flash=setTimeout(()=>{$('#notice').textContent='';},4400);};
   function start(){
-    const lead=d.demo?'Start with the sample sentence or edit it. Three excerpts from a fictional study are ready for you to read.':'Bring one sentence and up to four short excerpts from a public paper. Light prepares two messages for you to paste into your usual AI chat.';
+    const lead=d.demo?'Start with the sample sentence or edit it. Three excerpts from a fictional study are ready for you to read.':'Bring one sentence and up to four short excerpts from a public paper. Light prepares two messages for your usual AI chat.';
     return intro('What can you defend?',lead)+`
     <div class="cols"><form class="sheet intake" autocomplete="off">
-      ${field('claim','What would you like to write?',{hint:'Write your sentence here first. The first message lets the AI read the evidence without it. The second shares your sentence and notes so the AI can challenge your reasoning.',example:d.demo?'By week eight, the devices on …':'Students who took a break recalled more words.',limit:650})}
+      ${d.demo?'':btn('sample','Try a sample','quiet')}
+      ${field('claim','What would you like to write?',{hint:'Write your sentence here first. The first message leaves it out. The second includes it and your notes.',example:d.demo?'By week eight, the devices on …':'Students who took a break recalled more words.',limit:650})}
       <fieldset><legend>How sure are you?</legend><div class="choices">${confidence.map(s=>`<label class="radio"><input type="radio" name="confidence" value="${s}" ${s===d.confidence?'checked':''} required>${s.slice(0,-1)}</label>`).join('')}</div></fieldset>
       ${field('test','What finding would change your mind?',{example:d.demo?'I’d reconsider if the report showed …':'Both groups recalled the same number of words.',limit:650})}
       ${nav(d.demo?'Read the sample excerpts':'Add excerpts')}
       <p class="caveat">This page sends nothing to your chat. Save a draft before reloading or leaving.</p>
     </form>
-    <aside><div class="aside"><p class="small">Two messages · One chat</p><h2>Keep your first reading yours.</h2>
-      <svg class="picture" viewBox="0 0 344 84" fill="none" role="img" aria-label="You and the AI read the same excerpts separately before comparing your conclusions.">
-        <path d="M7 42H32C53 42 57 16 81 16H240C268 16 265 42 301 42H337" stroke="#ffcf80" stroke-width="2"/>
-        <path d="M7 42H32C53 42 57 68 81 68H240C268 68 265 42 301 42H337" stroke="#89dfc4" stroke-width="2"/>
-        <g fill="#113e3c" stroke-width="2"><circle cx="7" cy="42" r="5" stroke="#fff"/><circle cx="81" cy="16" r="5" stroke="#ffcf80"/><circle cx="81" cy="68" r="5" stroke="#89dfc4"/><circle cx="337" cy="42" r="5" stroke="#fff"/></g>
-        <g font-family="system-ui" text-anchor="middle" font-size="14" fill="#fff"><text x="159" y="35">Your reading</text><text x="159" y="58">AI’s reading</text></g>
-      </svg>
-      <div class="light-row"><b>1</b><p>Read the excerpts and record your own view. Paste the first message into a new chat to get the AI’s reading.</p></div>
-      <div class="light-row"><b>2</b><p>Write what you can defend. Paste the second message into the same chat to test your wording and ask for the strongest alternative.</p></div>
+    <aside><div class="aside light-note">
+      <h2>What the chat sees</h2>
+      <ol>
+        <li><strong>First, the excerpts</strong><p>Record your own reading. Paste the first message into a fresh chat so the AI can read the excerpts without your claim.</p></li>
+        <li><strong>Then, your sentence</strong><p>Decide what you can defend. Paste the second message into the same chat to test your reasoning and wording.</p></li>
+      </ol>
     </div>
     <details class="budget-light"><summary>How many tokens will I use?</summary>
       <p>In one test, the two messages together contained about <strong>584 tokens</strong> including four short excerpts and the writer’s notes. Longer inputs will use more.</p>
@@ -233,6 +231,7 @@
     if(request){request.abort();request=null;}
     work.innerHTML=[start,evidence,compare,decide][d.stage]();
     if($('#list'))list();
+    fitFields(work);
     checkReply();checkDefence();checkCounts();
     if(focus){$('h1').focus({preventScroll:true});window.scrollTo(0,0);}
   }

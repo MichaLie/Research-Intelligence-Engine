@@ -21,7 +21,7 @@ def render():
 
     page = read('light.html')
     css = '\n' + '\n'.join(read(name) for name in ('style.css', 'light.css'))
-    code = '\n' + '\n'.join(read(name) for name in ('light.js', 'light-source.js', 'light-page.js'))
+    code = '\n' + '\n'.join(read(name) for name in ('forms.js', 'light.js', 'light-source.js', 'light-page.js'))
     code = code.replace('<a href="index.html#challenge">Challenge</a>', 'the full Challenge in the project')
     if '</script' in code.lower() or '</style' in css.lower():
         raise ValueError('Unsafe inline element boundary')

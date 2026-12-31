@@ -1,6 +1,6 @@
 # Light · a two-message evidence check
 
-**[Open the worksheet](https://michalie.github.io/Research-Intelligence-Engine/light.html)** in your browser. To give it to a class, [download RIE-Light.html](https://github.com/MichaLie/Research-Intelligence-Engine/releases/download/v3.0.0-beta.1/RIE-Light.html) and share that one file. It is under 100 KB. You need JavaScript in the browser and a chat that accepts pasted text.
+**[Open the worksheet](https://michalie.github.io/Research-Intelligence-Engine/light.html)** in your browser. To give it to a class, [download RIE-Light.html](https://michalie.github.io/Research-Intelligence-Engine/#download) and share that one file. It is under 100 KB. You need JavaScript in the browser and a chat that accepts pasted text.
 
 The question is small. **Which parts of my sentence can I defend from these passages?** For a full paper check, an independent investigator or a search beyond the source, start [Challenge](CHALLENGE.md) or [Investigate](workflows/investigate.md).
 
@@ -72,4 +72,4 @@ With the same two messages the optional OpenCode reader used 15,770 processed to
 
 ## For maintainers
 
-The worksheet is built from `docs/light.html`, the two stylesheets and the three Light scripts. Run `python3 -B scripts/build_light.py` after changing them. The generated file embeds those assets with content hashes. Use `--check` to verify freshness. Run `python3 -B -m unittest discover -s tests` for offline tests. With Playwright installed for development, run `node tests/light.cjs chromium` and `node tests/light.cjs webkit`. Those tests use fictional responses and local fixtures only.
+The worksheet is built from `docs/light.html`, the two stylesheets, the shared form helpers and the three Light scripts. Run `python3 -B scripts/build_light.py` after changing them. The generated file embeds those assets with content hashes. Use `--check` to verify freshness. Run `python3 -B -m unittest discover -s tests` for offline tests. With Playwright installed for development, run `node tests/light.cjs chromium` and `node tests/light.cjs webkit`. Those tests use fictional responses and local fixtures only.

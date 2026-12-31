@@ -70,12 +70,18 @@ function render(focus=true) {
     work.replaceChildren(homepage);
     homepage.querySelector('#starter').textContent=starterPrompt(false);
     homepage.querySelector('.direct').hidden=false;
+  } else if(route==='download'){
+    work.innerHTML=title('Light','Keep a copy of the worksheet','Open RIE-Light.html in your browser. The worksheet works offline with pasted excerpts.')+
+      `<div class="actions"><a class="btn" href="RIE-Light.html" download>Download RIE-Light.html</a>
+      <a href="light.html">Open Light online</a></div>
+      <p class="tip before">If the download didn’t start, use the button above. You can share the blank file with a class.</p>`;
   } else if(route==='example'){
     if(!drafts.example.q)Object.assign(drafts.example,exampleDraft);
     work.innerHTML=examplePage();
   } else {
     work.innerHTML=route==='guide'?guide():route==='practice'?drill():current().stage?reviewDraft():start();
   }
+  fitFields(work);
   const heading=work.querySelector('h1');
   document.title=heading.textContent+' · Research Intelligence Engine';
   if(focus){heading.focus({preventScroll:true});window.scrollTo(0,0);}
@@ -156,3 +162,5 @@ work.addEventListener('click',e=>{
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();work.focus();work.scrollIntoView();});
 window.addEventListener('hashchange',()=>render());
 render(false);
+// Only the explicit download link in the guides requests a file on arrival.
+if(route==='download')work.querySelector('a[download]').click();

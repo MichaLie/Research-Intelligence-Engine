@@ -14,7 +14,7 @@ const output=process.env.RIE_SCREENS;
 async function publishedLink(browser){
   const ctx=await browser.newContext({serviceWorkers:'block'});
   const origin='https://michalie.github.io/Research-Intelligence-Engine/';
-  const allowed=['index.html','style.css','home.css','app.js','controller.js','inputs.js','cases.js'];
+  const allowed=['index.html','style.css','home.css','forms.js','app.js','controller.js','inputs.js','cases.js'];
   const unexpected=[];
   await ctx.route('**/*',async r=>{
     const u=r.request().url();
@@ -52,6 +52,23 @@ async function publishedLink(browser){
       if(name!=='q')assert(!only.includes(value));
     }
   }
+  // Browser-managed downloads bypass request interception. Capture the activation
+  // before the browser can leave the offline fixture and reach the public site.
+  const landing=await ctx.newPage();
+  await landing.addInitScript(()=>{
+    window.downloads=[];
+    document.addEventListener('click',e=>{
+      const link=e.target.closest('a[download]');
+      if(link){e.preventDefault();window.downloads.push(link.href);}
+    });
+  });
+  await landing.goto(origin+'index.html');
+  assert.deepEqual(await landing.evaluate(()=>window.downloads),[]);
+  await landing.goto('about:blank');
+  await landing.goto(origin+'index.html#download');
+  assert.deepEqual(await landing.evaluate(()=>window.downloads),[origin+'RIE-Light.html']);
+  await landing.locator('a[download]').click();
+  assert.deepEqual(await landing.evaluate(()=>window.downloads),[origin+'RIE-Light.html',origin+'RIE-Light.html']);
   assert.deepEqual(unexpected,[]);
   await ctx.close();
 }
@@ -85,6 +102,8 @@ async function test(browser, width, dashboard){
   }
   await heading('Your judgement first. Then the agents.');
   await check('home');
+  assert.match(await p.locator('#principle').evaluate(n=>getComputedStyle(n).fontFamily),/Georgia/);
+  assert.equal(await p.locator('.home em').first().evaluate(n=>getComputedStyle(n).fontStyle),'normal');
   assert.equal(await p.locator('.defences .risk').count(),4);
   for(const [id,dest] of [['B6','#challenge'],['F1','light.html'],['A4','#investigate'],['D3','#practice']]){
     const row=p.locator('.defences li').filter({hasText:id});
@@ -98,6 +117,11 @@ async function test(browser, width, dashboard){
   await click('Try a guided example','link');
   await heading('How cool is a tree-lined street?');
   assert.equal(new URL(p.url()).hash,'#example');
+  const draftFields=p.locator('form[data-form=brief] textarea');
+  assert.equal(await draftFields.count(),4);
+  assert.deepEqual(await draftFields.evaluateAll(nodes=>
+    nodes.filter(n=>n.scrollHeight>n.clientHeight+1||n.scrollWidth>n.clientWidth+1).map(n=>n.name)),[]);
+  assert(await p.locator('h1').evaluate(n=>getComputedStyle(n).fontFamily===getComputedStyle(document.body).fontFamily));
   for(const name of ['view','test'])assert.match(await p.locator('[name="'+name+'"]').getAttribute('placeholder'),/^e\.g\. \S/);
   await click('Research Intelligence Engine home','link');
   await heading('Your judgement first. Then the agents.');

@@ -25,7 +25,7 @@ An agent can [adopt your hunch](https://michalie.github.io/agent-risk-atlas/#B6)
 | An open question | **Investigate** | State competing hypotheses, search for evidence on both sides, choose what to pursue over two to five rounds and compare your final argument with a separate synthesis. |
 | A class, a journal club or some time to practise | **Practise** | Check five claims against fictional excerpts. Give reasons before seeing the key. Try the second case later. [Teaching notes](PRACTICE.md) |
 
-**Light** prepares both messages for you to paste into the same chat. Paste passages into the worksheet or use a DOI to look for an open copy and select excerpts. To keep the worksheet, [download the single HTML file](https://github.com/MichaLie/Research-Intelligence-Engine/releases/download/v3.0.0-beta.1/RIE-Light.html) and open it in your browser. No clone, Python or API key needed. [How to use it and what we measured](LIGHT.md)
+**Light** prepares both messages for you to paste into the same chat. Paste passages into the worksheet or use a DOI to look for an open copy and select excerpts. To keep the worksheet, [download the single HTML file](https://michalie.github.io/Research-Intelligence-Engine/#download) and open it in your browser. No clone, Python or API key needed. [How to use it and what we measured](LIGHT.md)
 
 **Use a coding agent** for a saved review. Give it the project folder or repository link and say **“I’d like to challenge my interpretation of a paper. Let’s get started.”** Bring one sentence and a public source. For a wider question, say **“Start a full investigation.”** Your agent can fetch the engine, check Python and save a dashboard.
 
