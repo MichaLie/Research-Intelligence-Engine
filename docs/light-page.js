@@ -22,7 +22,7 @@
     const lead=d.demo?'Start with the sample sentence or edit it. Three excerpts from a fictional study are ready for you to read.':'Bring one sentence and up to four short excerpts from a public paper. Light prepares two messages for you to paste into your usual AI chat.';
     return intro('What can you defend?',lead)+`
     <div class="cols"><form class="sheet intake" autocomplete="off">
-      ${field('claim','What would you like to write?',{hint:'Write your sentence here first. The first message lets the AI read the evidence without it. The second shares your sentence and notes so the AI can challenge your reasoning.',placeholder:'One sentence in your own words',limit:650})}
+      ${field('claim','What would you like to write?',{hint:'Write your sentence here first. The first message lets the AI read the evidence without it. The second shares your sentence and notes so the AI can challenge your reasoning.',placeholder:d.demo?'One sentence in your own words':'e.g. Students who took a break recalled more words.',limit:650})}
       <fieldset><legend>How sure are you?</legend><div class="choices">${confidence.map(s=>`<label class="radio"><input type="radio" name="confidence" value="${s}" ${s===d.confidence?'checked':''} required>${s.slice(0,-1)}</label>`).join('')}</div></fieldset>
       ${field('test','What finding would change your mind?',{placeholder:'I would reconsider if …',limit:650})}
       ${nav(d.demo?'Read the sample excerpts':'Add excerpts')}

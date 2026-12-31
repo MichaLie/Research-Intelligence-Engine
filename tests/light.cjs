@@ -106,11 +106,16 @@ async function instance(browser,file,width=1200){
 async function manual(browser,file,width){
   const {p,network,click,field,fill,fitting,download,reopen,accept,done}=await instance(browser,file,width);
   await fitting();
+  const sentence=field('claim');
+  assert.match(await sentence.getAttribute('placeholder'),/^e\.g\. .+\.$/);
+  assert(await sentence.evaluate(el=>el.matches(':placeholder-shown') && el.validity.valueMissing));
   await click('Add excerpts');
   assert.equal(await p.locator('#packet').count(),0);
   await fill('claim','   ');await p.getByRole('radio').first().check();await fill('test',test);
   await click('Add excerpts');assert(await field('claim').isVisible());
-  await fill('claim',claim);await click('Add excerpts');
+  await fill('claim',claim);
+  assert(!(await sentence.evaluate(el=>el.matches(':placeholder-shown'))));
+  await click('Add excerpts');
   await fill('source',original);await fill('at0','Methods');await fill('text0',passage);
   assert.equal(await p.locator('main em').count(),0);
   await click('+ Add excerpt');await fill('at1','Results');await fill('text1',injected);
