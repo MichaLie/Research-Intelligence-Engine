@@ -144,11 +144,14 @@
     const gap=x=>x===null?'undefined':percent(x)+' percentage points';
     const [a,b]=out.groups;
     const summary=out.groups.map((g,i)=>
-      (i?'B':'A')+' · '+g.events+'/'+g.observed+' among known outcomes ('+rate(g.rate)+'). '+g.missing+' missing. Full group '+g.events+'–'+(g.events+g.missing)+' of '+g.n+' ('+rate(g.low)+' to '+rate(g.high)+').');
+      (i?'B':'A')+' · '+g.events+'/'+g.observed+' among known outcomes ('+rate(g.rate)+'). '+
+      (g.missing?'At most '+g.events+' known events + '+g.missing+' missing = '+(g.events+g.missing)+' events. ':'')+
+      'Full group '+g.events+'–'+(g.events+g.missing)+' of '+g.n+' ('+rate(g.low)+' to '+rate(g.high)+').');
     return [out.missing+' missing overall ('+a.missing+' + '+b.missing+').',...summary,
       'A minus B among known outcomes · '+gap(out.observedGap)+'.',
       'Possible full-group difference · '+percent(out.low)+' to '+gap(out.high)+'.',
-      'Percentages rounded to one decimal where needed.'].join('\n');
+      out.low<0&&out.high>0?'Either group could have the higher rate once all outcomes are known.':'',
+      'Percentages rounded to one decimal where needed.'].filter(Boolean).join('\n');
   }
   function checkCounts(){
     const out=$('#count-result');
@@ -159,9 +162,9 @@
     <div class="cols"><form class="sheet intake" autocomplete="off">
     ${Light.clean(JSON.stringify(Light.source(d))).includes(Light.clean(d.claim))?'<p class="warning">Your starting sentence also appears in the source material. The first message may reveal your view.</p>':''}${packet(1)}
     ${omitted([d.claim,d.judgement].join('\n'),'Your opening notes')}
+    ${numbers()}
     ${field('firstReply','Paste the first reply to check its quotes · Optional',{optional:true,limit:16000,placeholder:'The comparison runs in this tab.'})}
     <div id="matches" class="matches"></div>
-    ${numbers()}
     <div class="divider">${field('defence','What can you defend now?',{hint:'One or two statements, one per line. Include the relevant evidence IDs, such as [E1]. State the limit of your claim.',rows:4,limit:1400})}
     <div id="scope" class="matches"></div>
     ${field('update','How did your confidence change?',{hint:'Apply your original test. Give the strongest alternative explanation or remaining limitation.',limit:950})}</div>
@@ -171,9 +174,9 @@
   function decide(){
     return intro('Make the final call','Check what the agent accepted and what it could not support. You can finish in chat or keep a local record here.')+`
     <div class="cols"><section class="sheet intake">${packet(2)}
+    ${numbers()}
     ${field('reply','Paste the audit to check its coverage · Optional',{optional:true,limit:16000,rows:4,placeholder:'Look for a verdict for every C number.'})}
     <div id="matches" class="matches"></div>
-    ${numbers()}
     <div class="divider">
       <div class="slip"><p class="tip">Your original reason to reconsider</p><p class="pre" id="my-test">${esc(d.test)}</p></div>
       <label class="field revisit">Did you find that reason in the evidence?

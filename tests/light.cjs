@@ -126,7 +126,11 @@ async function manual(browser,file,width){
   const values=['100','80','60','100','40','20'];
   for(const [i,n] of values.entries())await fill('count'+i,n);
   const counts=await p.locator('#count-result').textContent();
-  for(const piece of ['80 missing overall','25 percentage points','-20 to 60 percentage points'])assert(counts.includes(piece));
+  for(const piece of ['80 missing overall','25 percentage points','-20 to 60 percentage points',
+    '60 known events + 20 missing = 80 events','60–80 of 100','20–80 of 100','Either group could have the higher rate'])assert(counts.includes(piece));
+  await fill('count4','60');
+  assert(!(await p.locator('#count-result').textContent()).includes('Either group could have the higher rate'));
+  await fill('count4','40');
   assert.equal(await p.locator('#packet').textContent(),msg1);
   await fill('defence','One site [E9].');assert((await p.locator('#scope').textContent()).includes('reference to E9'));
   await fill('defence',defence+'\nExtra');await fill('update',note);await click('Prepare message 2');
