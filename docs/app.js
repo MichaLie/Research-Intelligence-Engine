@@ -53,7 +53,8 @@ function starter(full) {
     : 'Use the Research Intelligence Engine in this folder to challenge my interpretation of a paper. Start with START.md.';
   const purpose=full?'investigate a research question':'challenge my interpretation of a paper';
   const prompt=published?`I'd like to use https://github.com/MichaLie/Research-Intelligence-Engine to ${purpose}. Let's get started.`:localPrompt;
-  return `<section class="launch" aria-labelledby="launch-title">
+  return `${full?'':'<div class="light-entry"><div><p class="num">One paper · Two messages</p><p>Already have the excerpts? Check a claim in a fresh chat. No setup.</p></div><a href="light.html" target="_blank" rel="noopener">Open Light <span aria-hidden="true">↗</span></a></div>'}
+  <section class="launch" aria-labelledby="launch-title">
     <h2 id="launch-title">Use with my AI agent</h2>
     <p>${published?'Start in an empty workspace in':'Open this preview folder in'} Codex, Claude Code or Gemini in Antigravity. Paste one line to get started.</p>
     <div class="snippet"><p id="starter">${esc(prompt)}</p>
@@ -64,7 +65,7 @@ function starter(full) {
     <p>${full?'A full investigation involves several searches and readers. Its total token use has not been measured.':'Starting the one-paper route used about 23,000–80,000 new input tokens in three trial chats, plus output and cached context. Reading a paper and checking claims cost more.'} <a href="#guide">See the measurements</a>.</p>
     </details>
     ${full?'':`<details class="budget passage"><summary>Just check a passage in chat</summary>
-    <p>Use this shorter request in an ordinary chat. The prompt alone is about 95 tokens. No setup, saved dashboard or separate reader. Your provider can see what you paste.</p>
+    <p>This chat-only starter is about 95 tokens. The exchange took four messages in our test. <a href="light.html" target="_blank" rel="noopener">Light</a> prepares two, hides your view until the second and lets you save a review. Your provider sees what you paste. Neither route includes a separate reader.</p>
     <div class="snippet"><p id="passage">${esc(passagePrompt)}</p>${button('copy-passage','Copy passage prompt','alt')}</div>
     </details>`}
   </section>`;

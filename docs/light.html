@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://www.ebi.ac.uk/europepmc/webservices/rest/ https://eutils.ncbi.nlm.nih.gov/entrez/eutils/; img-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Light · Research Intelligence Engine</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="light.css">
+  <script defer src="light.js"></script>
+  <script defer src="light-source.js"></script>
+  <script defer src="light-page.js"></script>
+</head>
+<body>
+  <a class="skip" href="#work">Skip to the check</a>
+  <header><div class="wrap bar">
+    <a class="brand" href="index.html" aria-label="Research Intelligence Engine home">
+      <svg viewBox="0 0 42 38" width="42" height="38" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+        <path d="M2 5Q17 5 21 19T40 33M2 33Q17 33 21 19T40 5"/>
+        <circle cx="21" cy="19" r="5" fill="#f3bd72" stroke="#183d3b"/>
+      </svg><span>Research Intelligence Engine</span>
+    </a>
+    <div class="actions">
+      <button class="quiet" type="button" id="resume">Open draft</button>
+      <input type="file" id="draft" accept=".json,application/json" hidden aria-label="Choose a Light draft">
+      <button class="alt" type="button" id="save">Save draft</button>
+    </div>
+  </div></header>
+  <main class="wrap" id="work" tabindex="-1">
+    <noscript>Turn on JavaScript to build the two messages. You can also follow LIGHT.md in the project.</noscript>
+  </main>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <footer class="wrap">
+    <span>Light · Michaela Liegertová</span>
+    <a href="index.html#challenge">Full Challenge</a>
+    <a href="index.html#guide">Token use &amp; privacy</a>
+    <a href="https://michalie.github.io/agent-risk-atlas/" target="_blank" rel="noopener noreferrer">Agent Risk Atlas ↗</a>
+  </footer>
+</body></html>

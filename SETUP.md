@@ -1,6 +1,8 @@
 # Start with a link, a folder or a passage
 
-**Have an AI coding agent already?** Give it the repository link and one sentence about your goal. Use an empty, writable work folder you can find again. The agent can handle the download and setup. You may see normal permission prompts.
+**For the smallest live check**, open [Light](docs/light.html) or save [one HTML file](docs/RIE-Light.html) and open it in a browser. You need one chat and public text. No installation or key for this page. You can paste excerpts offline. If you ask for a DOI lookup, Light sends the public DOI to Europe PMC and its article ID to PubMed Central or Europe PMC. Lookups can fail or miss relevant material. A text-only OpenCode reader is optional. [Instructions and limits](LIGHT.md)
+
+**Want a saved project with your AI coding agent?** Give it the repository link and one sentence about your goal. Use an empty, writable work folder you can find again. The agent can handle the download and setup. You may see normal permission prompts.
 
 > I'd like to use [repository address] to challenge my interpretation of a paper. Let's get started.
 
@@ -11,7 +13,8 @@
 | To do this | What you need | What it uses |
 |---|---|---|
 | Try an example or practise | Open `docs/index.html` in a browser with JavaScript enabled | Offline after download. No account or model tokens. |
-| Check a passage | Copy **Just check a passage in chat** from the page into your usual chat. Supply a short public passage with its location. | No local setup. About 95 tokens for the prompt alone, then your text, client context and replies. No saved review or independent verification. |
+| Light | One HTML file under 100 KB with no external assets, two messages to a chat you already have | The page uses no model. A four-excerpt test used 584 tokens of pasted text and about 33k–185k processed tokens in configured coding clients. Draft and review downloads are optional. |
+| Chat-only alternative | Copy **Just check a passage in chat** from the page into your usual chat. Supply a short public passage with its location. | No local setup. About 95 tokens for the prompt alone, then your text, client context and replies. No saved review or independent verification. |
 | Save a Challenge | A coding agent that can access files, run Python 3.9+ and reach the web for paper checks | A fresh copy is under 1 MB of extracted files. Allow several MB for Git and sessions, plus space for papers. Client logs and caches are separate. |
 | Investigate a question | The same tools and separate role contexts | Two to five rounds with broader searches. Total usage is unmeasured. |
 
@@ -19,11 +22,13 @@ Python's standard library is enough. An agent can clone the project with Git, us
 
 ## How many tokens?
 
+[Light](LIGHT.md) used 47–50% fewer processed tokens than the older four-message chat check on the same passages. The reduction came from fewer requests. Each one brings along the client’s context. New input rose in one client. This comparison excludes starting an agent from a link and does not measure ordinary chat or the full Challenge.
+
 An opening message is short, but coding agents also read instructions, schemas and tool results. In the [three-client pilot](FIRST-RUN.md) reaching the first research prompt used about **23,000–80,000 new input tokens** plus cache reads and output. One complete paper exercise used about **158,000–521,000 new input tokens**, 18,000–174,000 output tokens and millions of repeated cache reads. This is a sample from configured clients. Check your provider's usage display for your own allowance. There is no guaranteed cap.
 
-To keep the scope small, specify one paper and ask to stop after the decisive passage. Ask before widening the search or opening supplements if you want to limit the work. For a single excerpt use the chat-only prompt. To spend no model tokens, choose the offline example.
+To keep the scope small, specify one paper and ask to stop after the decisive passage. Ask before widening the search or opening supplements if you want to limit the work. For a single excerpt try Light or the chat-only prompt. To spend no model tokens, choose the offline example.
 
-## What happens next
+## What happens in a saved review
 
 1. **Bring one sentence and a public source.** A DOI, PMID, link or passage is enough to get started. The agent may ask for a neutral question, your confidence and what observation could change your mind. You approve any wording it proposes for the question. Your view and your eventual argument remain yours.
 2. **Check the record.** The coordinator saves your starting view and test. A seal is a dated local copy with a checksum. The investigator, if available, considers the question alone. A separate reader can check up to three named papers. A question about the whole field needs a wider search to support a broad conclusion.
