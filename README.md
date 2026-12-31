@@ -25,7 +25,7 @@ An agent can [adopt your hunch](https://michalie.github.io/agent-risk-atlas/#B6)
 | An open question | **Investigate** | State competing hypotheses, search for evidence on both sides, choose what to pursue over two to five rounds and compare your final argument with a separate synthesis. |
 | A class, a journal club or some time to practise | **Practise** | Check five claims against fictional excerpts. Give reasons before seeing the key. Try the second case later. [Teaching notes](PRACTICE.md) |
 
-**Light** prepares both messages for you to paste into the same chat. Paste passages into the worksheet or use a DOI to look for an open copy and select excerpts. To keep the worksheet, download the [single HTML file](docs/RIE-Light.html) and open it in your browser. On GitHub, choose **Download raw file**. No clone, Python or API key needed. [How to use it and what we measured](LIGHT.md)
+**Light** prepares both messages for you to paste into the same chat. Paste passages into the worksheet or use a DOI to look for an open copy and select excerpts. To keep the worksheet, [download the single HTML file](https://github.com/MichaLie/Research-Intelligence-Engine/releases/download/v3.0.0-beta.1/RIE-Light.html) and open it in your browser. No clone, Python or API key needed. [How to use it and what we measured](LIGHT.md)
 
 **Use a coding agent** for a saved review. Give it the project folder or repository link and say **“I’d like to challenge my interpretation of a paper. Let’s get started.”** Bring one sentence and a public source. For a wider question, say **“Start a full investigation.”** Your agent can fetch the engine, check Python and save a dashboard.
 
@@ -33,7 +33,7 @@ An agent can [adopt your hunch](https://michalie.github.io/agent-risk-atlas/#B6)
 
 ## For agents
 
-**Light** · Give the user a direct link to `docs/light.html` in this checkout, or offer the single file `docs/RIE-Light.html` from the supplied revision. For a web server hosting the repository files, link directly to `docs/RIE-Light.html` under its supplied base URL. **Reply with the link and stop. Never ask for the claim in chat.** The writer fills in the page privately. No browser walkthrough, full setup or launch command.
+**Light** · For the public repository, give the user [the live worksheet](https://michalie.github.io/Research-Intelligence-Engine/light.html). In a local checkout, link to `docs/light.html`. For a specific revision or another server, offer `docs/RIE-Light.html` from that revision or supplied base URL. **Reply with the link and stop. Never ask for the claim in chat.** The writer fills in the page privately. No browser walkthrough, full setup or launch command.
 
 **Saved session** · Read [START.md](START.md) now. From the workspace run `python3 -B RIE/start.py challenge` for one paper or claim. Inside this repository omit `RIE/`. Stop at the launcher's question. No reviewer choice up front.
 
@@ -66,10 +66,10 @@ This covers selected literature and judgement risks in the [Atlas](https://micha
 
 ## Project guide
 
-- With a downloaded copy, open `docs/index.html` in your browser. The local preview includes changes that are still awaiting publication.
+- With a downloaded copy, open `docs/index.html` in your browser. Keep the files in the folder together.
 - [Light and its trials](LIGHT.md) · [Start](START.md) · [Short route](CHALLENGE.md) · [Full guide](workflows/investigate.md) · [Role prompts](roles/) · [Tests](tests/)
-- [Earlier simulations](docs/version-2.html#tested) apply to earlier versions. Human completion time and learning effects remain unmeasured. The agents-first comparison is exploratory.
+- [Earlier simulations](https://michalie.github.io/Research-Intelligence-Engine/version-2.html#tested) apply to earlier versions. Human completion time and learning effects remain unmeasured. The agents-first comparison is exploratory.
 - Live sessions can send your material to AI providers and public bibliographic services. Keep private data out. Review the handoff before sharing. [Details](SETUP.md#what-leaves-your-computer)
-- [Questions and problems](https://github.com/MichaLie/Research-Intelligence-Engine/issues) · [Release citation](CITATION.cff) · The original version remains under the git tag v1.0.
+- [Questions and problems](https://github.com/MichaLie/Research-Intelligence-Engine/issues) · [Cite 3.0.0-beta.1](CITATION.cff) · The original version remains under the git tag v1.0.
 
 By Michaela Liegertová. Built with Claude, Gemini and OpenAI Codex. [MIT for code](LICENSE) and [CC BY 4.0 for text](LICENSE-content.md).

@@ -37,6 +37,10 @@ class Portable(unittest.TestCase):
         for name in ('AGENTS.md', 'START.md', 'README.md', 'SETUP.md'):
             body = (ROOT / name).read_text(encoding='utf-8')
             self.assertIn('docs/light.html', body)
+        for name in ('START.md', 'README.md', 'SETUP.md', 'LIGHT.md'):
+            body = (ROOT / name).read_text(encoding='utf-8')
+            self.assertIn('https://michalie.github.io/Research-Intelligence-Engine/light.html', body)
+            self.assertNotIn('](docs/light.html)', body)
         self.assertIn('href="light.html"', (ROOT / 'docs/index.html').read_text(encoding='utf-8'))
 
     def test_student_entry_and_agent_instructions(self):

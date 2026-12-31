@@ -25,9 +25,9 @@ function drill() {
     ${d.stage===2?submit('Compare my reasoning'):`<div class="readout"><p>${esc(c.debrief)}</p></div><div class="actions">${button('save','Save my answers')}${button('switch',exercise?'First case':'Second case','alt')}</div>`}</form>`;
 }
 function guide() {
-  return title('About this preview','How it works','Keep the thinking with the researcher. Check the evidence behind every interpretation.')+`<div class="guide prose">
+  return title('Research Intelligence Engine','How it works','Keep the thinking with the researcher. Check the evidence behind every interpretation.')+`<div class="guide prose">
     <h2>Start with your own words</h2><p><a href="#challenge">Challenge</a> tests one interpretation in one focused round, with more if needed. <a href="#investigate">Investigate</a> expands a research question over two to five rounds. <a href="#practice">Practise</a> runs entirely here. Try the second fictional case on a different day.</p>
-    <h2>Start with one line</h2><p>For this local preview, open the folder containing <code>START.md</code> in a coding agent. Paste the starter prompt or a prepared brief. The agent can handle setup with file access, Python 3.9+ and internet access for paper checks. It may ask for permission. The engine has no separate account, model download or Python packages.</p>
+    <h2>Start with one line</h2><p>${workspace} in a coding agent. Paste the starter prompt or a prepared brief. ${published?'Both include the GitHub link. ':''}The agent can handle setup with file access, Python 3.9+ and internet access for paper checks. It may ask for permission. The engine has no separate account, model download or Python packages.</p>
     <h2>One paper on a smaller budget</h2>
     <p><a href="light.html" target="_blank" rel="noopener">Check my sentence (Light) <span aria-hidden="true">↗</span></a> opens a worksheet in your browser. Paste up to four excerpts from one paper or use a DOI to look for an open copy and choose passages. Write your own assessment first. Copy the first message into a new chat and the second into the same chat. You can save the review locally. For a class, you can share the <a href="RIE-Light.html" download>single HTML file</a>. It works offline with pasted passages.</p>
     <p>In a four-client test on the same passages, a two-message check used 47–50% fewer processed tokens than the older four-message chat exchange. The two messages themselves were longer. Both routes use the same reader throughout. Use Challenge for a separate context and wider evidence checks.</p>
@@ -39,7 +39,7 @@ function guide() {
     <p>Each total includes new input, repeated cache reads and output for one article. New input rose in the Sol run. One test per setup, with scripted answers and no repository launch in the measured chat. See LIGHT.md for the evidence and limitations. The older chat-only request is still under Challenge. To use no AI, try the worked example or Practise.</p>
     <h2>What does a saved Challenge use?</h2>
     <p>The local project takes under 1 MB of extracted files, before Git history, paper files or client logs. One test paper added about 50 KB of text. Longer investigations can use much more.</p>
-    <p>We gave three agents the same one-line request and an unpublished copy of this project. Each saved a dashboard and asked for the sentence and source in its first reply. These are the recorded tokens up to that question, rounded.</p>
+    <p>In a local pilot, we gave three agents the same one-line request and a link to the same build. Each saved a dashboard and asked for the sentence and source in its first reply. These are the recorded tokens up to that question, rounded.</p>
     <table><thead><tr><th scope="col">Client</th><th scope="col">New input</th><th scope="col">Cache reads</th><th scope="col">Output</th></tr></thead>
     <tbody><tr><th scope="row">Codex</th><td>23,100</td><td>189,300</td><td>600</td></tr>
     <tr><th scope="row">Claude Code</th><td>72,200</td><td>653,100</td><td>2,600</td></tr>

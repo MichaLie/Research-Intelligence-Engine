@@ -1,6 +1,6 @@
 # Light · a two-message evidence check
 
-**[Open the worksheet](docs/light.html)** in your browser. To give it to a class, save [RIE-Light.html](docs/RIE-Light.html) and share that one file. If you see source code on GitHub, use **Download raw file** and open the saved HTML. It is under 100 KB. You need JavaScript in the browser and a chat that accepts pasted text. This preview is local.
+**[Open the worksheet](https://michalie.github.io/Research-Intelligence-Engine/light.html)** in your browser. To give it to a class, [download RIE-Light.html](https://github.com/MichaLie/Research-Intelligence-Engine/releases/download/v3.0.0-beta.1/RIE-Light.html) and share that one file. It is under 100 KB. You need JavaScript in the browser and a chat that accepts pasted text.
 
 The question is small. **Which parts of my sentence can I defend from these passages?** For a full paper check, an independent investigator or a search beyond the source, start [Challenge](CHALLENGE.md) or [Investigate](workflows/investigate.md).
 
@@ -66,7 +66,7 @@ The first shortened version mixed confidence notes and final wording. Three clie
 
 ## Optional setups for smaller contexts
 
-**OpenCode v2 with an existing institutional account.** In Light, expand **Using OpenCode or e-infra GLM?** and inspect the profile. Save it as `opencode.json` in a new, empty folder. Open that folder in OpenCode. Select `rie-light` and the correct institutional provider and model. Confirm the route before sharing text. The profile only defines a primary reader that denies tools. It contains no endpoint, keys, model selection or changes to shared settings. If you're already using the normal client, the same messages work without this step. [OpenCode agent format](https://opencode.ai/docs/agents/) · [Project configuration](https://opencode.ai/docs/config/)
+**OpenCode v2 with an existing institutional account.** In Light, expand **Optional setup for OpenCode or e-infra GLM** and inspect the profile. Save it as `opencode.json` in a new, empty folder. Open that folder in OpenCode. Select `rie-light` and the correct institutional provider and model. Confirm the route before sharing text. The profile only defines a primary reader that denies tools. It contains no endpoint, keys, model selection or changes to shared settings. If you're already using the normal client, the same messages work without this step. [OpenCode agent format](https://opencode.ai/docs/agents/) · [Project configuration](https://opencode.ai/docs/config/)
 
 With the same two messages the optional OpenCode reader used 15,770 processed tokens on the paper, including 9,649 new input. It took about 195 seconds, compared with about 120 for the regular OpenCode run. The replacement case took about 528 seconds in the optional setup. Smaller counts can still mean longer waits. The optional GLM run had more new input than the regular one. A separate Codex run with apps, plugins, web search and subagents disabled for that process used 20,126 tokens on the paper, including 1,397 new input. These settings are optional. Both clients retained the main distinction in these exercises.
 

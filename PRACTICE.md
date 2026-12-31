@@ -1,6 +1,6 @@
 # A journal club with two fictional cases
 
-Open `docs/index.html` in a browser and choose **Practise**. No agent, database, login or installation is required. Keep this folder together if you move it.
+Open [Practise](https://michalie.github.io/Research-Intelligence-Engine/#practice) in a browser. No agent, database, login or installation is required. To work offline, keep the downloaded folder together, open `docs/index.html` and choose **Practise**.
 
 ## First sitting
 

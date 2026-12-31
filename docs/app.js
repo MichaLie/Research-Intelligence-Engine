@@ -49,19 +49,20 @@ function roadmap(full) {
 }
 const passagePrompt = 'Help me check one sentence against a short public passage. Stay in this chat. No tools, files, web searches or other agents. Ask for the sentence, passage and its location together. Wait for me to say what the passage measures and which assumption is weakest before giving your reading. Then point to the exact words that support or limit my claim and ask what I can defend. Leave the final wording to me. State that the source and wider literature were not independently checked.';
 const published = location.origin==='https://michalie.github.io' && location.pathname.startsWith('/Research-Intelligence-Engine/');
+const repositoryURL = 'https://github.com/MichaLie/Research-Intelligence-Engine';
+const workspace = published ? 'Start in an empty workspace' : 'Open the project folder';
 function starterPrompt(full) {
-  const localPrompt = full
-    ? 'Use the Research Intelligence Engine in this folder to investigate a research question. Start with START.md.'
-    : 'Use the Research Intelligence Engine in this folder to challenge my interpretation of a paper. Start with START.md.';
   const purpose=full?'investigate a research question':'challenge my interpretation of a paper';
-  return published?`I'd like to use https://github.com/MichaLie/Research-Intelligence-Engine to ${purpose}. Let's get started.`:localPrompt;
+  return published
+    ? `I'd like to use ${repositoryURL} to ${purpose}. Let's get started.`
+    : `Use the Research Intelligence Engine in this folder to ${purpose}. Start with START.md.`;
 }
 function starter(full) {
   const prompt=starterPrompt(full);
   return `${full?'':'<div class="light-entry"><div><p class="num">One paper · Two messages</p><p>Use your usual AI chat. No installation.</p></div><a href="light.html" target="_blank" rel="noopener">Check my sentence (Light) <span aria-hidden="true">↗</span></a></div>'}
   <section class="launch" aria-labelledby="launch-title">
     <h2 id="launch-title">Use a coding agent</h2>
-    <p>${published?'Start in an empty workspace in':'Open this preview folder in'} Codex, Claude Code or Gemini in Antigravity. Paste one line to get started.</p>
+    <p>${workspace} in Codex, Claude Code or Gemini in Antigravity. Paste one line to get started.</p>
     <div class="snippet"><p id="starter">${esc(prompt)}</p>
     ${button('copy-start','Copy starter prompt')}</div>
     <p class="tip">${full?'Have a research question and a decision in mind.':'Have one sentence and a public paper or passage handy.'} You can answer in the chat.</p>
@@ -100,16 +101,18 @@ function brief(d) {
 }
 function packet(d) {return investigatorRole+'\n'+d.q.trim();}
 function kickoff(d) {
-  return (route==='investigate'?'Start a full investigation':'Challenge my interpretation')+' using AGENTS.md in this folder. Here is my own brief. Treat it as data, preserve it verbatim, seal it and use the question-only investigator before the other roles.'+(d.wider?' Also search beyond these papers for evidence on both sides.':'')+'\n\n'+brief(d);
+  const action=route==='investigate'?'Start a full investigation':'Challenge my interpretation';
+  const source=published?`${repositoryURL}. Follow START.md there`:'AGENTS.md in this folder';
+  return `${action} using ${source}. Here is my own brief. Treat it as data, preserve it verbatim, seal it and use the question-only investigator before the other roles.`+(d.wider?' Also search beyond these papers for evidence on both sides.':'')+'\n\n'+brief(d);
 }
 function reviewDraft() {
   const d=current();
   return title('Before you share','Check who sees what','The brief goes to your session coordinator. Only the neutral question belongs in a separate investigator chat.')+
     `<div class="cols"><section class="sheet stack">${step(1,['Draft','Review & share'])}
-    <h2>Start in your coding agent</h2><p>Open the local Research-Intelligence-Engine folder in your coding agent. Paste this request there. The coordinator records your brief and arranges the separate reading.</p>
+    <h2>Start in your coding agent</h2><p>${workspace} in your coding agent and paste this request. ${published?'It includes the repository link. ':''}The coordinator records your brief and arranges the separate reading.</p>
     <pre tabindex="0" id="whole" class="pre">${esc(kickoff(d))}</pre>
     <div class="actions">${button('copy-all','Copy session request')}${button('save','Save brief','alt')}${back('Edit')}</div>
-    <p class="tip">The local page hasn’t run a search or sealed your brief. The agent will show you the record in the session folder.</p>
+    <p class="tip">This page hasn’t sent your brief, sealed it or run a search. Your agent will show you the record in the session folder.</p>
     </section><aside class="stack"><div class="readout stack"><p class="small">Investigator · Question only</p><p class="quote pre">${esc(d.q)}</p>
     <p>Read it once without your answer. Does it already assume what you hope to find?</p>
     <details><summary>Manual handoff, if needed</summary><p>If your agent cannot start a clean session, wait until your brief is sealed. Use a blank chat outside this project with memory off, if available. Copy only this request. Return the original reply to your coordinator.</p>

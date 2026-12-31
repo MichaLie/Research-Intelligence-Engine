@@ -1,6 +1,6 @@
 # Agent entry · one link
 
-**Light · before any setup.** For a lightweight or two-message check, give a clickable link to the local `docs/light.html`. With only a repository address, point to the portable `docs/RIE-Light.html` at the supplied revision. If needed, offer that one file for download from the same trusted source. For a web server hosting the repository files, give the browser link to `docs/RIE-Light.html` under the supplied base URL. A source view on GitHub will need downloading. Say “Open Light in your browser. Bring one sentence and up to four short excerpts from a public paper. Paste the first message into a fresh chat and the second into the same chat.” Stop. Never launch Python, clone the project or ask for their interpretation in this chat for Light. If this revision lacks Light or they cannot open HTML, offer the chat-only fallback below and disclose the difference.
+**Light · before any setup.** For a lightweight or two-message check from the public repository, give a clickable link to [Light](https://michalie.github.io/Research-Intelligence-Engine/light.html). In a local checkout, link to `docs/light.html`. For a specific revision or another server, offer the portable `docs/RIE-Light.html` from that revision or supplied base URL. Say “Open Light in your browser. Bring one sentence and up to four short excerpts from a public paper. Paste the first message into a fresh chat and the second into the same chat.” Stop. Never launch Python, clone the project or ask for their interpretation in this chat for Light. If this revision lacks Light or they cannot open HTML, offer the chat-only fallback below and disclose the difference.
 
 **Saved Challenge or Investigation.** When a researcher asks to use this repository, start in their current writable workspace. Do the setup for them. Reuse an existing copy if it matches the request. Otherwise use `git clone --depth 1 <supplied-repository-URL> RIE`. Keep their files intact. If Git is missing, a trusted release ZIP works too. Never upload, change permissions or install dependencies. Follow client approval prompts.
 
@@ -9,7 +9,7 @@ Run one command **from the same workspace each time**, without changing director
 - One sentence, paper or claim · `python3 -B RIE/start.py challenge`
 - An open research question · `python3 -B RIE/start.py investigate`
 - Returning here · `python3 -B RIE/start.py resume`
-- Practise · link directly to the local `docs/index.html#practice`. No Python or session.
+- Practise · link to [the exercises](https://michalie.github.io/Research-Intelligence-Engine/#practice) or the local `docs/index.html#practice`. No Python or session.
 
 Only if the goal is ambiguous, ask “Check a claim, investigate a question, or practise?” Do not have the user type commands or reopen the chat. The scripts need Python 3.9+ (also try `py -3` or `python`), standard library only. Saved work goes in `RIE-work/` in the current folder. When resuming, use the directory containing that folder. If the user explicitly starts a different session, append `--new`. Older sessions in `sessions/` still use `scripts/new_session.py --resume <name>`.
 

@@ -34,6 +34,24 @@ async function publishedLink(browser){
   await p.getByRole('link',{name:'Research Intelligence Engine home'}).click();
   await p.locator('.opening').waitFor();
   assert.equal(await p.locator('#starter').textContent(),prompt);
+  for(const [route,action] of [['challenge','Challenge my interpretation'],['investigate','Start a full investigation']]){
+    await p.goto(origin+'index.html#'+route);
+    await p.getByRole('heading',{name:route==='challenge'?action:'Investigate a question',exact:true}).waitFor();
+    await p.locator('details.optional summary').click();
+    const fields={q:'Do breaks affect recall?',view:'My private expectation',test:'Equal scores',sources:'Paper A'};
+    if(route==='investigate')Object.assign(fields,{purpose:'Plan study breaks',methods:'Timed recall'});
+    for(const [name,value] of Object.entries(fields))await p.locator('[name='+name+']').fill(value);
+    await p.getByRole('button',{name:'Review the two inputs'}).click();
+    const whole=await p.locator('#whole').textContent(),only=await p.locator('#only').textContent();
+    assert(whole.startsWith(action+' using https://github.com/MichaLie/Research-Intelligence-Engine. Follow START.md'));
+    assert(!whole.includes('in this folder'));
+    assert((await p.locator('#work').innerText()).includes('empty workspace'));
+    assert(only.endsWith(fields.q));
+    for(const [name,value] of Object.entries(fields)){
+      assert(whole.includes(value));
+      if(name!=='q')assert(!only.includes(value));
+    }
+  }
   assert.deepEqual(unexpected,[]);
   await ctx.close();
 }
@@ -127,6 +145,7 @@ async function test(browser, width, dashboard){
   await heading('Check who sees what');
   assert.equal(await p.locator('h1').count(),1);
   assert((await p.locator('#whole').textContent()).includes('Private cue'));
+  assert((await p.locator('#whole').textContent()).startsWith('Challenge my interpretation using AGENTS.md in this folder.'));
   const blind=await p.locator('#only').textContent();
   assert(blind.endsWith(question));
   assert(!blind.includes('Do breaks affect recall?'));
@@ -171,6 +190,7 @@ async function test(browser, width, dashboard){
   await click('Review the two inputs');
   await heading('Check who sees what');
   assert((await p.locator('#whole').textContent()).includes('A full investigation methods'));
+  assert((await p.locator('#whole').textContent()).startsWith('Start a full investigation using AGENTS.md in this folder.'));
   assert(!(await p.locator('#only').textContent()).includes('A full investigation methods'));
   await click('Practise','link');
   await heading('Flower strips');

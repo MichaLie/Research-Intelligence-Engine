@@ -1,12 +1,12 @@
 # Start with a link, a folder or a passage
 
-**For the smallest live check**, open [Light](docs/light.html) or save [one HTML file](docs/RIE-Light.html) and open it in a browser. You need one chat and public text. No installation or key for this page. You can paste excerpts offline. If you ask for a DOI lookup, Light sends the public DOI to Europe PMC and its article ID to PubMed Central or Europe PMC. Lookups can fail or miss relevant material. A text-only OpenCode reader is optional. [Instructions and limits](LIGHT.md)
+**For the smallest live check**, open [Light](https://michalie.github.io/Research-Intelligence-Engine/light.html) or [download one HTML file](https://github.com/MichaLie/Research-Intelligence-Engine/releases/download/v3.0.0-beta.1/RIE-Light.html) and open it in a browser. In a project folder, open `docs/light.html`. You need one chat and public text. No installation or key for this page. You can paste excerpts offline. If you ask for a DOI lookup, Light sends the public DOI to Europe PMC and its article ID to PubMed Central or Europe PMC. Lookups can fail or miss relevant material. A text-only OpenCode reader is optional. [Instructions and limits](LIGHT.md)
 
 **Want a saved project with your AI coding agent?** Give it the repository link and one sentence about your goal. Use an empty, writable work folder you can find again. The agent can handle the download and setup. You may see normal permission prompts.
 
-> I'd like to use [repository address] to challenge my interpretation of a paper. Let's get started.
+> I'd like to use https://github.com/MichaLie/Research-Intelligence-Engine to challenge my interpretation of a paper. Let's get started.
 
-**This build is local.** The public GitHub link still opens the earlier release. For this preview, point the agent to the extracted folder or open it in your agent and say “Challenge my interpretation of a paper. Start with START.md.” The [start page](docs/index.html) has a copy button. You do not need to fill in the form. To explore a wider question, say “Start a full investigation”.
+The [start page](https://michalie.github.io/Research-Intelligence-Engine/#challenge) has a copy button. You can skip the form. To explore a wider question, use [Investigate](https://michalie.github.io/Research-Intelligence-Engine/#investigate). If you already have the project, open its folder in your agent and say “Challenge my interpretation of a paper. Start with START.md.”
 
 ## What you need
 
